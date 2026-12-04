@@ -37,7 +37,7 @@ button, input, a { font: inherit; }
 
 .shell { width: min(100% - 3rem, 71rem); margin-inline: auto; }
 /* The masthead. With an empty list (.hero) the address is spelled out as three
-   numbered slides, centred above the name and the promise. Once a talk is
+   numbered slides, centred above the name and the tagline. Once a talk is
    added the slides shrink into a stack on a green square, which is the site's
    icon, and "org" ends up on the front slide. Every piece is positioned
    absolutely in both states so the change can be a plain transition; app.mjs
@@ -54,7 +54,7 @@ button, input, a { font: inherit; }
   position: relative;
   height: 4rem;
 }
-.masthead.hero .masthead-inner { height: calc(2.25rem + var(--tw) * .5625 + 8.4rem); }
+.masthead.hero .masthead-inner { height: calc(2.25rem + var(--tw) * .5625 + 6.6rem); }
 .brand-mark { position: absolute; inset: 0; pointer-events: none; }
 .brand-square {
   position: absolute;
@@ -119,7 +119,7 @@ button, input, a { font: inherit; }
   transform: translate(-50%, 0);
   font-size: 1.6rem;
 }
-.tagline, .benefits {
+.tagline {
   position: absolute;
   left: 0;
   right: 0;
@@ -128,9 +128,7 @@ button, input, a { font: inherit; }
   visibility: hidden;
 }
 .tagline { top: calc(2.25rem + var(--tw) * .5625 + 3.4rem); font-size: 1rem; }
-.benefits { top: calc(2.25rem + var(--tw) * .5625 + 5.2rem); color: var(--muted); font-size: .8rem; line-height: 1.45; }
-.benefits span[aria-hidden] { color: #5fa47f; margin: 0 .2em; }
-.masthead.hero :is(.tagline, .benefits) { opacity: 1; visibility: visible; }
+.masthead.hero .tagline { opacity: 1; visibility: visible; }
 .masthead .site-address {
   position: absolute;
   right: 0;
@@ -143,7 +141,7 @@ button, input, a { font: inherit; }
 .site-address b { color: var(--accent); font-weight: inherit; }
 .site-address i { color: #5fa47f; font-style: normal; }
 @media (max-width: 34rem) {
-  .masthead.hero .masthead-inner { height: calc(2.25rem + var(--tw) * .5625 + 9.6rem); }
+  .masthead.hero .masthead-inner { height: calc(2.25rem + var(--tw) * .5625 + 6.8rem); }
   .masthead .site-address { display: none; }
   .tagline { font-size: .9rem; }
 }
@@ -154,11 +152,11 @@ button, input, a { font: inherit; }
     transition-property: height, left, top, width, transform, opacity, border-radius, font-size, background-color, color;
   }
   .masthead.animate .tile small { transition: opacity .2s; }
-  .masthead.animate :is(.tagline, .benefits, .site-address) { transition: opacity .35s, visibility .35s; }
-  /* Collapsing, the promise goes first and the address arrives last;
+  .masthead.animate :is(.tagline, .site-address) { transition: opacity .35s, visibility .35s; }
+  /* Collapsing, the tagline goes first and the address arrives last;
      expanding, the other way round. */
   .masthead.animate:not(.hero) .site-address { transition-delay: .45s; }
-  .masthead.animate.hero :is(.tagline, .benefits, .tile small) { transition-delay: .45s; }
+  .masthead.animate.hero :is(.tagline, .tile small) { transition-delay: .45s; }
   .masthead.animate:not(.hero) .brand-square { transition-delay: .15s; }
 }
 main {
@@ -205,13 +203,12 @@ footer a:hover .github-mark, footer a:focus-visible .github-mark { color: var(--
 /* Before anything is added, the drop zone is the page: larger, and centred
    rather than lined up with rows that are not there yet. */
 #slides[hidden] + .drop-zone {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 15rem;
-  padding: 2.25rem 1.25rem 2.75rem;
+  padding: 2.25rem 1.25rem;
   border-width: 2px;
   border-radius: 1rem;
   text-align: center;
@@ -233,14 +230,6 @@ footer a:hover .github-mark, footer a:focus-visible .github-mark { color: var(--
 }
 #slides[hidden] + .drop-zone h2 { font-size: 1.35rem; }
 #slides[hidden] + .drop-zone .link-entry { justify-content: center; width: min(100%, 30rem); margin-top: 1.1rem; }
-#slides[hidden] + .drop-zone .receive-actions {
-  position: absolute;
-  right: .75rem;
-  bottom: .55rem;
-  flex-direction: row;
-  gap: .9rem;
-  margin: 0;
-}
 #export:disabled { cursor: wait; opacity: .7; }
 .zip-row { margin-top: 1rem; border: 1px solid transparent; border-top: 3px solid var(--accent); border-radius: 0; }
 .zip-preview { grid-column: 2; }
@@ -283,28 +272,6 @@ footer a:hover .github-mark, footer a:focus-visible .github-mark { color: var(--
 }
 .add-icon:hover { border-color: var(--accent); background: #deeddf; }
 .drop-copy { min-width: 0; padding-inline: .45rem; }
-.receive-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  align-self: end;
-  gap: .0625rem;
-  margin: 0 -.25rem -.25rem 0;
-  text-align: right;
-  grid-column: 4 / -1;
-}
-.receive-actions :is(a, button) {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: .6875rem;
-  line-height: 1.2;
-  text-decoration: underline;
-  text-underline-offset: .15em;
-  cursor: pointer;
-}
-.receive-actions :is(a, button):is(:hover, :focus-visible) { color: var(--accent); }
 
 .list-tools { display: flex; gap: 1rem; align-items: baseline; justify-content: flex-end; margin-top: .35rem; }
 .audience-tools { margin-right: auto; font-size: .78rem; color: var(--muted); }
@@ -335,7 +302,7 @@ footer a:hover .github-mark, footer a:focus-visible .github-mark { color: var(--
 .confirm-dialog p { margin-top: .6rem; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
 .dialog-actions .button:disabled { cursor: default; opacity: .65; }
-.demo-open {
+.demo-open, .steps-toggle {
   padding: 0;
   border: 0;
   background: none;
@@ -384,7 +351,30 @@ footer a:hover .github-mark, footer a:focus-visible .github-mark { color: var(--
 .button.danger { background: #9d2544; border-color: #9d2544; color: #fff; }
 .button.danger:hover { background: #7f1d37; }
 
-/* A word on what the tool does, shown only while the list is empty. */
+/* Below the drop zone while the list is empty: the three promises, the demo,
+   and How it works, which unfolds the four steps. */
+.intro { margin-top: 1.4rem; }
+#slides:not([hidden]) ~ .intro { display: none; }
+.benefits { color: var(--muted); font-size: .8rem; line-height: 1.6; text-align: center; }
+.benefits span[aria-hidden] { color: #5fa47f; margin: 0 .2em; }
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem 2.25rem;
+  margin-top: .35rem;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.intro-links button { white-space: nowrap; }
+.steps-icon { width: .75em; height: .75em; margin-right: .3em; vertical-align: -.02em; }
+.steps-toggle[aria-expanded="true"] .steps-icon { transform: rotate(90deg); }
+.how-it-works[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .steps-icon { transition: transform .2s; }
+  .how-it-works { animation: steps-in .3s ease-out; }
+}
+@keyframes steps-in { from { opacity: 0; transform: translateY(-.4rem); } }
 .how-it-works {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -397,7 +387,6 @@ footer a:hover .github-mark, footer a:focus-visible .github-mark { color: var(--
   font-size: .84rem;
   line-height: 1.5;
 }
-#slides:not([hidden]) ~ .how-it-works { display: none; }
 .how-it-works li { counter-increment: step; }
 .how-it-works li::before {
   content: counter(step);
@@ -475,6 +464,9 @@ main kbd {
   box-shadow: 0 .65rem 1.4rem #12362529;
 }
 #slides.reordering, #slides.reordering .slide { cursor: grabbing; user-select: none; }
+/* One talk cannot be reordered: no grip, grab cursor or hover on its handle. */
+#slides.single .slide { cursor: auto; }
+#slides.single .grip { visibility: hidden; }
 .order {
   display: flex;
   align-items: center;
@@ -490,7 +482,7 @@ main kbd {
   cursor: inherit;
   touch-action: none;
 }
-.order:hover { background: #edf4eb; color: var(--accent); }
+#slides:not(.single) .order:hover { background: #edf4eb; color: var(--accent); }
 .grip {
   flex: 0 0 9px;
   height: 75%;
@@ -627,7 +619,6 @@ main kbd {
   .slide, .drop-zone, .zip-row { grid-template-columns: var(--order-width) var(--preview-width) minmax(0, 1fr) var(--trash-width); }
   .order { grid-row: 1 / 3; padding-inline: .4rem; }
   .slide-name, .drop-copy { grid-column: 3 / -1; }
-  .receive-actions { grid-column: 2 / -1; grid-row: 2; }
   .actions { grid-column: 2 / 4; grid-row: 2; width: min(100%, var(--action-width)); justify-self: end; }
   .how-it-works { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .remove { grid-column: 4; grid-row: 2; }
@@ -641,8 +632,6 @@ main kbd {
   .how-it-works { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .how-it-works li { position: relative; padding-left: 2.4rem; }
   .how-it-works li::before { position: absolute; left: 0; top: 0; }
-  #slides[hidden] + .drop-zone { padding-bottom: 3.5rem; }
-  #slides[hidden] + .drop-zone .receive-actions { left: .75rem; justify-content: center; }
 }
 
 /* Presenter page (present.html) */

@@ -24,7 +24,6 @@ const masthead = document.querySelector("#masthead");
 const template = document.querySelector("#slide-row");
 const picker = document.querySelector("#files");
 const browse = document.querySelector("#browse");
-const importDownloads = document.querySelector("#import-downloads");
 const zone = document.querySelector("#drop-zone");
 const error = document.querySelector("#error");
 const notice = document.querySelector("#notice");
@@ -135,6 +134,103 @@ function settleMasthead() {
   requestAnimationFrame(() => masthead.classList.add("animate"));
 }
 
+// Going from the empty page to a list, or back, rebuilds everything under the
+// masthead at once, while the masthead takes .7s to follow; on its own the page
+// would jump, then drift. Instead every block changes height on the masthead's
+// own curve: what arrives grows in from nothing as it fades in, what goes
+// leaves a fading copy that shrinks away, and the drop zone eases between its
+// two sizes. Everything below, the footer included, then follows in the
+// ordinary flow of the page, so nothing overlaps or jumps.
+//
+// captureLayout() notes each block; the function it returns, called once the
+// list has changed, sets them moving, and does nothing unless the list went
+// from empty to not or back. Pass wasEmpty when new talks are already counted
+// in `slides` but not yet on the page.
+const layoutTiming = { duration: 700, easing: "cubic-bezier(.65, 0, .35, 1)" };
+
+function captureLayout(wasEmpty = slides.length === 0) {
+  const moving = masthead.classList.contains("animate")
+    && matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const blocks = () => document.querySelectorAll("main > :not(.layout-copy)");
+  const before = new Map();
+  if (moving) {
+    for (const block of blocks()) {
+      if (block.getClientRects().length) before.set(block, { box: boxOf(block), copy: copyOf(block) });
+    }
+  }
+  return () => {
+    if (!moving || (slides.length === 0) === wasEmpty) return;
+    for (const block of blocks()) {
+      const old = before.get(block);
+      const shown = block.getClientRects().length > 0;
+      if (old && !shown) shrinkAway(block, old);
+      else if (shown && !old) growIn(block);
+      else if (shown) {
+        const now = boxOf(block);
+        if (Object.keys(now).every(key => now[key] === old.box[key])) continue;
+        block.animate([old.box, now].map(box => ({ ...box, minHeight: box.height, overflow: "hidden" })), layoutTiming);
+        // Its contents have already changed to suit the new size; they appear
+        // once the block is most of the way there rather than cropped.
+        for (const child of block.children) {
+          child.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], layoutTiming);
+        }
+      }
+    }
+  };
+}
+
+// A block's height with its spacing and borders, as keyframe values.
+function boxOf(block) {
+  const style = getComputedStyle(block);
+  return {
+    height: `${block.getBoundingClientRect().height}px`,
+    marginTop: style.marginTop, marginBottom: style.marginBottom,
+    paddingTop: style.paddingTop, paddingBottom: style.paddingBottom,
+    borderTopWidth: style.borderTopWidth, borderBottomWidth: style.borderBottomWidth,
+  };
+}
+
+const collapsed = {
+  height: "0px", minHeight: "0px", marginTop: "0px", marginBottom: "0px",
+  paddingTop: "0px", paddingBottom: "0px", borderTopWidth: "0px", borderBottomWidth: "0px",
+};
+
+function growIn(block) {
+  const { height, ...rest } = boxOf(block);
+  block.animate([
+    { ...collapsed, opacity: 0, overflow: "hidden" },
+    { opacity: 0, offset: .3 },
+    { height, minHeight: height, ...rest, opacity: 1, overflow: "hidden" },
+  ], layoutTiming);
+}
+
+// A still copy of a block, typed titles included, which cloneNode alone would
+// lose. It keeps its own id for its styles; ids inside it are dropped.
+function copyOf(block) {
+  const copy = block.cloneNode(true);
+  const fields = block.querySelectorAll("input");
+  copy.querySelectorAll("input").forEach((field, index) => { field.value = fields[index].value; });
+  copy.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+  return copy;
+}
+
+// The copy stands in the block's old place, in a holder of its own so that
+// rules about which block follows which still see the page as it is now.
+function shrinkAway(block, { box, copy }) {
+  const holder = document.createElement("div");
+  holder.className = "layout-copy";
+  holder.inert = true;
+  holder.setAttribute("aria-hidden", "true");
+  copy.style.margin = "0";
+  holder.append(copy);
+  block.before(holder);
+  holder.animate([
+    { height: box.height, marginTop: box.marginTop, marginBottom: box.marginBottom, opacity: 1, overflow: "hidden" },
+    { opacity: 0, offset: .4 },
+    { height: "0px", marginTop: "0px", marginBottom: "0px", opacity: 0, overflow: "hidden" },
+  ], { ...layoutTiming, fill: "forwards" }).finished.finally(() => holder.remove());
+}
+
 function updateList() {
   list.hidden = slides.length === 0;
   masthead.classList.toggle("hero", slides.length === 0);
@@ -145,8 +241,12 @@ function updateList() {
   updateArchive();
   clearButton.hidden = slides.length === 0;
   updateAudienceTools();
+  // A single talk has nowhere to go, so its row offers no drag.
+  const single = slides.length === 1;
+  list.classList.toggle("single", single);
   slides.forEach((slide, index) => {
     slide.position.textContent = String(index + 1);
+    slide.position.parentElement.title = single ? "" : "Drag to reorder or use the arrow keys";
     updateDownload(slide, index);
   });
   scheduleSave();
@@ -205,10 +305,12 @@ function renameSlide(slide, name) {
 function removeSlide(slide) {
   const index = slides.indexOf(slide);
   if (index < 0) return;
+  const settle = slides.length === 1 ? captureLayout() : () => {};
   slides.splice(index, 1);
   slide.row.remove();
   releaseUrls(slide);
   updateList();
+  settle();
   (slides[index]?.title ?? slides[index - 1]?.title ?? browse).focus();
   announce(`${slide.friendlyName} removed.`);
 }
@@ -715,7 +817,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
   });
   remove.addEventListener("click", () => removeSlide(slide));
   row.addEventListener("pointerdown", event => {
-    if (drag || !event.isPrimary || event.button !== 0) return;
+    if (drag || slides.length < 2 || !event.isPrimary || event.button !== 0) return;
     if (event.target.closest("input, a, button:not(.order)")) return;
     if (event.pointerType !== "mouse" && !handle.contains(event.target)) return;
     drag = {
@@ -815,7 +917,10 @@ async function insertEntries(entries, { rejected = [], problems = [], note = "",
     zipName.value = sessionName;
     exportButton.setAttribute("aria-label", `Download ${archiveStem()}.zip`);
   }
+  // Rows wait in the hidden list until now, so the page is still as it was.
+  const settle = startedEmpty ? captureLayout(true) : () => {};
   updateList();
+  settle();
   const messages = [...problems];
   if (badLinks.length) {
     messages.push(`Couldn’t add ${badLinks.join(", ")}. That isn’t a web address this can open.`);
@@ -1076,31 +1181,6 @@ document.addEventListener("paste", event => {
 });
 
 browse.addEventListener("click", () => picker.click());
-importDownloads.addEventListener("click", async () => {
-  if (typeof window.showOpenFilePicker !== "function") {
-    picker.click();
-    return;
-  }
-
-  try {
-    const handles = await window.showOpenFilePicker({
-      startIn: "downloads",
-      multiple: true,
-      types: [{
-        description: "Presentations and session ZIPs",
-        accept: {
-          "application/pdf": [".pdf"],
-          "application/zip": [".zip"],
-          "application/octet-stream": Object.keys(formats).filter(extension => extension !== "pdf")
-            .map(extension => `.${extension}`),
-        },
-      }],
-    });
-    addFiles(await Promise.all(handles.map(handle => handle.getFile())));
-  } catch (error) {
-    if (error.name !== "AbortError") picker.click();
-  }
-});
 picker.addEventListener("change", () => {
   addFiles(picker.files);
   picker.value = "";
@@ -1228,6 +1308,14 @@ demoDialog.addEventListener("click", event => {
   if (event.target === demoDialog) demoDialog.close();
 });
 
+// How it works, under the drop zone, unfolds the four steps.
+const stepsToggle = document.querySelector("#steps-toggle");
+const stepsList = document.querySelector("#how-it-works");
+stepsToggle.addEventListener("click", () => {
+  stepsList.hidden = !stepsList.hidden;
+  stepsToggle.setAttribute("aria-expanded", String(!stepsList.hidden));
+});
+
 // Clear list asks first, in a dialog of its own rather than confirm(), so it
 // can offer the ZIP download right there and OK cannot be read as "download".
 const clearDownload = document.querySelector("#clear-download");
@@ -1259,10 +1347,9 @@ clearDownload.addEventListener("click", async () => {
 clearConfirm.addEventListener("click", async () => {
   clearDialog.close();
   await queueListUpdate(async () => {
-    for (const slide of slides.splice(0)) {
-      slide.row.remove();
-      releaseUrls(slide);
-    }
+    const settle = captureLayout();
+    // The rows stay on screen until the page changes back, all at once.
+    const cleared = slides.splice(0);
     zipName.value = zipName.defaultValue;
     exportButton.setAttribute("aria-label", `Download ${archiveStem()}.zip`);
     error.hidden = true;
@@ -1271,7 +1358,12 @@ clearConfirm.addEventListener("click", async () => {
     saveTimer = undefined;
     await saveRunning;
     if (saving !== "off") saving = (await clearSession()) ? "idle" : "failed";
+    for (const slide of cleared) {
+      slide.row.remove();
+      releaseUrls(slide);
+    }
     updateList();
+    settle();
   });
   browse.focus();
   announce("List cleared.");

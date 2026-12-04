@@ -119,11 +119,21 @@ branding: "org" appears twice in it, and the marks are built to make that memora
   card the front slide (`org`) is white.
 - **Words.** The tagline is "Every talk, in order, on the room computer." The benefit line is
   "Free · Open source · Private", with the middle dot, and on the page "Private: your files never
-  leave this machine".
+  leave this machine". The three always appear together, in that order.
+
+While the list is empty the masthead carries only the three slides, the name and the tagline, so
+the first screen is the brand and the drop zone. The benefit line sits under the drop zone, with
+**How it works** and **Demo** on a line of their own below it; How it works unfolds the four
+numbered steps. All of that goes
+away once a talk is added.
 
 The masthead moves between its two states with CSS transitions on `.hero` (empty list) and
 `.animate` (set by `app.mjs` once a saved list has been restored, so a refresh does not replay
-the move). `prefers-reduced-motion` switches without movement. After changing the name, tagline,
+the move). The page under it keeps pace: `captureLayout()` in `app.mjs` notes each block in
+`main` before the list goes from empty to not or back, then animates heights on the masthead's
+own curve, growing new blocks in, shrinking a fading copy of departed ones, and easing the drop
+zone between its sizes, so the footer and everything else follow in the normal flow rather than
+jumping. `prefers-reduced-motion` switches without movement. After changing the name, tagline,
 colours or mark, rerun `node scripts/brand-images.mjs` for the PNG icons and the social card.
 It needs Playwright, or just `playwright-core` with Google Chrome installed.
 
@@ -627,7 +637,7 @@ download and restore. The README embeds the uploaded GitHub attachment; a new
 render requires a fresh attachment upload and README URL as described above.
 This edit introduces the site to a first-time audience and has no audio.
 
-The homepage's **Demo** button, beside "Free · Open source · Private" while the list is empty,
+The homepage's **Demo** button, under the drop zone while the list is empty,
 plays a copy of it, `docs/media/demo.mp4`, in a `<dialog>`. The `<video>` has no `src` until the
 button is clicked, so an ordinary visit downloads none of its 5 MB. After a new render, copy
 `media/social-demo.mp4` over `docs/media/demo.mp4`.
@@ -635,7 +645,9 @@ button is clicked, so an ordinary visit downloads none of its 5 MB. After a new 
 ## To do
 
 - [x] Add one-click ZIP export with decks numbered and named in session order.
-- [x] Test the PairDrop handoff on the classroom computer. **Receive with PairDrop** creates a temporary room in a separate tab. Set the classroom browser’s display name in PairDrop to **Presentation Computer** so presenters know which device to select. PairDrop saves the name in that browser profile. Have presenters join with the QR code or room code and send one deck at a time. Accept it in PairDrop, then return to the organizer and click **Import received files** or drop the downloaded deck into the list. The picker starts in Downloads where supported.
+- [x] Test the PairDrop handoff on the classroom computer. It worked, but **Receive with PairDrop**
+  and **Import received files** were later taken off the page: they cluttered the drop zone, and
+  it was not clear anyone used them. The item below is the replacement worth building.
 - [x] Explore opening PowerPoint and Keynote decks in a browser tab. See **Presenting in the browser** above, and the README's format table. PowerPoint works locally; Keynote does not.
 - [x] Decide whether to keep the in-browser presenter, given the bundle size, the CSP exceptions, and the age of the deck renderer. Kept; see **Trade-offs of the in-browser presenter** above.
 - [x] Explore a PDF presentation view with one page at a time and a fullscreen control. PDFs now use the same presenter as decks, with their links intact.
@@ -674,6 +686,6 @@ button is clicked, so an ordinary visit downloads none of its 5 MB. After a new 
   connection details and never sees a file: a Cloudflare Worker on the free tier is the likely
   choice (or Trystero or PeerJS, which need nothing of ours). On restrictive networks a direct
   connection can fail and would need a TURN relay, which carries the still-encrypted bytes; start
-  without one and see how often it matters, with PairDrop and links as the fallback. The CSP's
+  without one and see how often it matters, with links and a USB stick as the fallback. The CSP's
   `connect-src` would need the signaling host. Both ends must be online at once, which suits the
   day-of use this tool is for.
