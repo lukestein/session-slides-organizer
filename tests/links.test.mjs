@@ -116,10 +116,46 @@ test("a YouTube video's title and cover are asked for anonymously", async () => 
   await assert.rejects(fetchYouTubeInfo("aqz-KE-bpKQ"));
 });
 
+test("other links are shown at the address pasted", () => {
+  const address = "https://example.org/talks/slides.pdf?dl=1";
+  assert.equal(parseLink(address).view, address);
+});
+
 test("only addresses on ordinary hosts are fetched directly", () => {
   assert.equal(parseLink("https://donbowen.github.io/PublicFiles/rd174_syracuse.pdf").direct, true);
   assert.equal(parseLink("https://docs.google.com/presentation/d/abcdefghijklmnopqrstuvwxyz/edit").direct, false);
   assert.equal(parseLink("https://www.canva.com/design/abc/view").direct, false);
+});
+
+test("a Dropbox file is fetched from its download host, however it was shared", async () => {
+  const path = "/scl/fi/eq7wrt2irz9ppc62w7pci/talk.pdf";
+  const forms = [
+    `https://www.dropbox.com${path}?rlkey=abc123&dl=0`,
+    `https://www.dropbox.com${path}?rlkey=abc123&dl=1`,
+    `https://www.dropbox.com${path}?rlkey=abc123&e=1`,
+    `https://www.dropbox.com${path}?rlkey=abc123`,
+    `https://dropbox.com${path}?rlkey=abc123`,
+  ];
+  assert.equal(new Set(forms.map(form => parseLink(form).key)).size, 1);
+  for (const form of forms) {
+    const link = parseLink(form);
+    assert.equal(link.direct, true);
+    assert.equal(link.url, new URL(form).href);
+    assert.equal(link.view, `https://www.dropbox.com${path}?rlkey=abc123&dl=0`);
+    let asked = "";
+    globalThis.fetch = async address => {
+      asked = address;
+      return new Response(onePagePdf(), { headers: { "Content-Disposition": "attachment; filename=\"talk.pdf\"" } });
+    };
+    assert.equal((await fetchLinkedFile(link)).name, "talk.pdf");
+    assert.equal(asked, `https://dl.dropboxusercontent.com${path}?rlkey=abc123&dl=1`);
+  }
+  let asked = "";
+  globalThis.fetch = async address => { asked = address; return new Response(onePagePdf()); };
+  await fetchLinkedFile(parseLink("https://www.dropbox.com/s/abc/old.pdf?dl=0"));
+  assert.equal(asked, "https://dl.dropboxusercontent.com/s/abc/old.pdf?dl=1");
+  await fetchLinkedFile(parseLink("https://www.dropbox.com/scl/fo/abc/folder?rlkey=x&dl=0")).catch(() => {});
+  assert.equal(asked, "https://www.dropbox.com/scl/fo/abc/folder?rlkey=x&dl=0");
 });
 
 test("an address naming a slide file is recognized", () => {

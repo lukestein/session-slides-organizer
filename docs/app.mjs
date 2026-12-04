@@ -248,7 +248,7 @@ function queuePreview(slide, extension) {
 function makeLinkControls(slide, { thumbnail, openPdf, download, getPdf }) {
   const { link } = slide;
   openPdf.textContent = "Open link";
-  openPdf.href = link.url;
+  openPdf.href = link.view;
   openPdf.rel = "noopener noreferrer";
   openPdf.title = `Opens in ${link.service}`;
   openPdf.setAttribute("aria-label", `Open link: ${link.display}`);
@@ -644,7 +644,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       // Where the file came from, for presenting from the live deck instead,
       // and for fetching it again once its author has changed it.
       const source = row.querySelector(".source-link");
-      source.href = link.url;
+      source.href = link.view;
       source.textContent = `${link.service} ↗`;
       source.setAttribute("aria-label", `Open the original in ${link.service}`);
       source.hidden = false;
