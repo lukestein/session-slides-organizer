@@ -504,6 +504,15 @@ package lists its presentation document (read from the ZIP directory, without un
 that an older `.ppt` or `.pps` file holds slides. An HTML, image or media
 `Content-Type` stops the fetch before it downloads the body. The site needs to send CORS
 headers, which GitHub Pages does and many others don't.
+Dropbox shares do, but not at the address people copy: `www.dropbox.com/scl/fi/…` (and the
+older `/s/…`) redirects to its file host without a CORS header, so the browser stops at the
+redirect. `fetchLinkedFile()` asks `dl.dropboxusercontent.com` for the same path and `rlkey`
+instead, which answers with `Access-Control-Allow-Origin: *`, whether the link said `dl=0`,
+`dl=1` or `e=1`. The row keeps the address as pasted, and all those forms count as one talk.
+Dropbox does not document that host either; if it stops answering, the row stays a link. Folder
+links (`/scl/fo/`) are left alone. Files behind a sign-in, such as Canvas downloads, cannot be
+fetched: Canvas does allow this origin, but only with the user's cookies, which these requests
+never carry.
 Because the hosts can be anything, `connect-src` allows `https:`. Requests still omit credentials
 and the referrer, and `script-src` stays `'self'`, so the wider `connect-src` lets the page read
 public files, not run them. Google does not document the export

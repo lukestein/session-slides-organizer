@@ -80,9 +80,33 @@ function youtubeStart(value) {
   return Number(parts[1] ?? 0) * 3600 + Number(parts[2] ?? 0) * 60 + Number(parts[3] ?? 0);
 }
 
+// A Dropbox shared file: www.dropbox.com/scl/fi/<id>/<name>?rlkey=…, or the
+// older /s/<id>/<name>. Whatever it ends in (dl=0 shows Dropbox's own viewer,
+// dl=1 downloads, e=1 is added when it is copied from some menus), the same
+// path on dl.dropboxusercontent.com hands over the file itself, and with the
+// CORS header that the redirect from www.dropbox.com lacks. Dropbox does not
+// document that host as an API; if it changes, the row stays a link.
+// Folders (/scl/fo/) are left alone: they would come back as a ZIP of them.
+const dropboxHost = /^(?:www\.)?dropbox\.com$/i;
+const dropboxFilePath = /^\/(?:scl\/fi|s)\/[^/]+\/[^/]+$/;
+
+function dropboxFile(url) {
+  if (!dropboxHost.test(url.hostname) || !dropboxFilePath.test(url.pathname)) return null;
+  const rlkey = url.searchParams.get("rlkey");
+  const query = rlkey ? `?rlkey=${encodeURIComponent(rlkey)}` : "";
+  return {
+    download: `https://dl.dropboxusercontent.com${url.pathname}${query}${query ? "&" : "?"}dl=1`,
+    // One talk whichever of the forms above was pasted.
+    key: `https://www.dropbox.com${url.pathname}${query}`,
+    // Dropbox's own page for the file, even when a download link was pasted:
+    // the row already downloads and presents the file itself.
+    view: `https://www.dropbox.com${url.pathname}${query}${query ? "&" : "?"}dl=0`,
+  };
+}
+
 /**
  * Reads pasted or dropped text as a link to online slides.
- * Returns { url, key, googleId, youtube, service, display, direct, name } or null when the text is
+ * Returns { url, view, key, googleId, youtube, service, display, direct, name } or null when the text is
  * not a single http(s) address. The scheme is required, so a pasted filename
  * such as `talk.pdf` is never mistaken for a website.
  */
@@ -120,7 +144,7 @@ export function parseLink(text) {
   const plain = url.href.replace(/\/$/, "");
   const key = googleId ? `google-slides:${googleId}`
     : youtube ? `youtube:${youtube.id}${youtube.start ? `@${youtube.start}` : ""}`
-    : modernSlides?.key ?? plain;
+    : modernSlides?.key ?? dropboxFile(url)?.key ?? plain;
   const display = `${host}${url.pathname === "/" ? "" : url.pathname}`;
   // A host none of the services above, so the address may lead straight to
   // a file worth fetching.
@@ -128,7 +152,10 @@ export function parseLink(text) {
   // The deck's own name, where the address carries one, stands in for a title
   // until someone types one, as a filename does for a dropped file.
   const name = modernSlides?.name ?? "";
-  return { url: href, key, googleId, youtube, service, display, direct, name };
+  // Where the row's link to the site goes: the address as pasted, except
+  // where that would download the file rather than show it.
+  const view = dropboxFile(url)?.view ?? href;
+  return { url: href, view, key, googleId, youtube, service, display, direct, name };
 }
 
 const deckExtensions = /\.(pdf|pptx?|pptm|ppsx?|ppsm|key)$/i;
@@ -338,7 +365,13 @@ export class NotADeckError extends Error {}
  * image never passes for a deck, and an address without a filename still can.
  */
 export async function fetchLinkedFile(link) {
-  const response = await fetch(link.url, {
+  let address = link.url;
+  try {
+    address = dropboxFile(new URL(link.url))?.download ?? link.url;
+  } catch {
+    // Not an address the URL parser reads; fetch it as it is and let that fail.
+  }
+  const response = await fetch(address, {
     credentials: "omit",
     referrerPolicy: "no-referrer",
     cache: "no-store",
@@ -352,7 +385,7 @@ export async function fetchLinkedFile(link) {
     throw new NotADeckError("The link leads to a web page, not a slide file.");
   }
   const blob = await response.blob();
-  let name = remoteFilename(response, response.url || link.url) || link.service;
+  let name = remoteFilename(response, response.url || address) || link.service;
   const extension = deckExtensions.exec(name)?.[1].toLowerCase();
   if (await startsWith(blob, pdfMagic)) {
     await validatePdf(blob);
