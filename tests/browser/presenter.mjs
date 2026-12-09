@@ -65,7 +65,7 @@ const clickSlide = async (page, fraction = .5) => {
 };
 const openTalk = async (organizer, row) => {
   const popup = organizer.waitForEvent('popup');
-  await organizer.locator('#slides .slide').nth(row).getByRole('link', { name: /Open in browser/ }).click();
+  await organizer.locator('#slides .slide').nth(row).getByRole('link', { name: /^Present:/ }).click();
   const page = await popup;
   await count(page, row === 0 ? '1 / 60' : '1 / 3');
   return page;
@@ -79,6 +79,13 @@ try {
     { name: 'Second.pdf', mimeType: 'application/pdf', buffer: pdf() },
   ]);
   await organizer.locator('#audience-open').waitFor({ state: 'visible' });
+  const pdfRow = organizer.locator('#slides .slide').nth(1);
+  // The list's download icon downloads at once, on PDF rows as on any other.
+  assert.equal(await pdfRow.locator('.file-menu, .file-menu-trigger').count(), 0);
+  const rowDownload = organizer.waitForEvent('download');
+  await pdfRow.getByRole('link', { name: 'Download Second.pdf' }).click();
+  assert.equal((await rowDownload).suggestedFilename(), '2. Second.pdf');
+  console.log('PASS organizer PDF row downloads directly with its numbered name');
   const popup = organizer.waitForEvent('popup');
   await organizer.locator('#audience-open').click();
   const audience = await popup;
@@ -129,7 +136,7 @@ try {
   await wait(fullscreenPage, () => document.body.classList.contains('still'));
   assert.ok(await fullscreenPage.locator('#audience-setup').isVisible());
   assert.equal(await fullscreenPage.locator('#audience-setup').evaluate(el => getComputedStyle(el).opacity), '1');
-  assert.equal(await fullscreenPage.locator('.audience-brand').innerText(), 'slideorg.org');
+  assert.equal((await fullscreenPage.locator('.audience-brand').innerText()).trim(), 'slideorg.org');
   assert.ok(await fullscreenPage.locator('.audience-brand').isVisible());
   const brand = await fullscreenPage.locator('.audience-brand').boundingBox();
   const instructions = await fullscreenPage.locator('#audience-setup').boundingBox();
@@ -198,8 +205,97 @@ try {
   console.log('PASS blank/resume and audience reload');
 
   const second = await openTalk(organizer, 1);
+  await second.getByRole('button', { name: 'Original file' }).press('Space');
+  const presenterMenu = second.locator('.file-menu');
+  await presenterMenu.waitFor({ state: 'visible' });
+  assert.match(await presenterMenu.getByRole('link', { name: 'Open in PDF viewer' }).getAttribute('href'), /^blob:/);
+  const presenterDownload = second.waitForEvent('download');
+  await presenterMenu.getByRole('link', { name: 'Download', exact: true }).click();
+  assert.equal((await presenterDownload).suggestedFilename(), '2. Second.pdf');
+  await presenterMenu.waitFor({ state: 'hidden' });
+  await count(second, '1 / 3');
+  await second.getByRole('button', { name: 'Original file' }).click();
+  await presenterMenu.waitFor({ state: 'visible' });
+  await clickSlide(second);
+  await presenterMenu.waitFor({ state: 'hidden' });
+  assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
+  await clickSlide(second);
+  await count(second, '2 / 3');
+  // A clicker press with the menu open closes it and still moves the talk.
+  for (const key of ['Space', 'PageDown']) {
+    await second.keyboard.press('Home');
+    await count(second, '1 / 3');
+    await second.getByRole('button', { name: 'Original file' }).click();
+    await presenterMenu.waitFor({ state: 'visible' });
+    await second.keyboard.press(key);
+    await presenterMenu.waitFor({ state: 'hidden' });
+    await count(second, '2 / 3');
+    assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
+  }
+  // Opened from the keyboard, Escape closes the menu without moving the talk,
+  // and the second Space both closes it and advances, as a clicker's would.
+  await second.keyboard.press('Home');
+  await count(second, '1 / 3');
+  const fileButton = second.getByRole('button', { name: 'Original file' });
+  // Reach it with Tab, as a keyboard user would; a scripted focus after a mouse
+  // click is not keyboard focus to every browser. Safari on macOS tabs only
+  // to links and fields by default, so there the check is skipped.
+  const tabToFileButton = async () => {
+    if (await fileButton.evaluate(el => el === document.activeElement && el.matches(':focus-visible'))) return true;
+    await second.evaluate(() => document.activeElement?.blur());
+    for (let i = 0; i < 12 && !await fileButton.evaluate(el => el === document.activeElement); i++) {
+      await second.keyboard.press('Tab');
+    }
+    return fileButton.evaluate(el => el === document.activeElement && el.matches(':focus-visible'));
+  };
+  if (await tabToFileButton()) {
+    await second.keyboard.press('Space');
+    await presenterMenu.waitFor({ state: 'visible' });
+    await second.keyboard.press('Escape');
+    await presenterMenu.waitFor({ state: 'hidden' });
+    assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
+    assert.ok(await tabToFileButton());
+    await second.keyboard.press('Space');
+    await presenterMenu.waitFor({ state: 'visible' });
+    await second.keyboard.press('Space');
+    await presenterMenu.waitFor({ state: 'hidden' });
+    await count(second, '2 / 3');
+    console.log('PASS keyboard-opened file menu: Escape stays, Space closes and advances');
+  } else {
+    console.log('INFO Tab does not reach buttons in this browser; skipping keyboard-opened file menu check');
+  }
+  await second.keyboard.press('Home');
+  await count(second, '1 / 3');
+  console.log('PASS presenter PDF file menu, numbered download, click-to-dismiss without advancing, clicker through open menu');
   await live(second);
   await wait(audience, () => document.querySelector('.audience-stage canvas'));
+  await audience.locator('.annotationLayer a').first().waitFor({ state: 'visible' });
+  const currentSlide = second.locator('#deck-current-slide');
+  const slideJump = second.getByRole('textbox', { name: 'Slide number' });
+  await currentSlide.click();
+  await slideJump.press('ArrowRight');
+  await slideJump.press('b');
+  assert.ok(!await second.locator('#deck-blank').isVisible());
+  await slideJump.fill('4');
+  await slideJump.press('Enter');
+  assert.match(await slideJump.evaluate(el => el.validationMessage), /1 to 3/);
+  assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
+  await slideJump.press('Escape');
+  await slideJump.waitFor({ state: 'hidden' });
+  await currentSlide.press('Enter');
+  await slideJump.fill('2');
+  await slideJump.press('Enter');
+  await count(second, '2 / 3');
+  await slideJump.waitFor({ state: 'hidden' });
+  // After a jump the bar lets go of focus, so Space (or a clicker) moves on.
+  assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
+  await second.keyboard.press('Space');
+  await count(second, '3 / 3');
+  assert.ok(!await slideJump.isVisible());
+  await audience.locator('.annotationLayer a').first().waitFor({ state: 'hidden' });
+  await audience.keyboard.press('Home');
+  await count(second, '1 / 3');
+  console.log('PASS slide number entry, validation, cancellation, Space after jump and synchronized jump');
   // PDF fits must follow actual stage bounds after leaving full screen.
   const fits = async page => {
     await wait(page, () => {
@@ -295,10 +391,43 @@ try {
   await wait(first, () => document.querySelector('#deck-help').hidden);
   await first.locator('#deck-fullscreen').click();
   if (await first.evaluate(() => Boolean(document.fullscreenElement))) {
+    assert.ok(await first.locator('#deck-fullscreen .contract-icon').isVisible());
+    assert.ok(!await first.locator('#deck-fullscreen .expand-icon').isVisible());
     await first.locator('#deck-fullscreen').click();
     await wait(first, () => !document.fullscreenElement);
+    assert.ok(await first.locator('#deck-fullscreen .expand-icon').isVisible());
   }
   console.log('PASS organizer close, audience close detection and single-screen controls');
+
+  // Simulate a browser that has neither the Popover API nor its CSS selector.
+  const noPopoverContext = await browser.newContext();
+  try {
+    noPopoverContext.on('page', page => page.on('pageerror', error => errors.push(error.message)));
+    await noPopoverContext.addInitScript(() => {
+      delete HTMLElement.prototype.showPopover;
+      const select = Document.prototype.querySelector;
+      Document.prototype.querySelector = function (selector) {
+        if (selector.includes(':popover-open')) throw new DOMException('Invalid selector', 'SyntaxError');
+        return select.call(this, selector);
+      };
+    });
+    const organizer = await noPopoverContext.newPage();
+    await organizer.goto(base);
+    await organizer.locator('#files').setInputFiles({ name: 'Fallback.pdf', mimeType: 'application/pdf', buffer: pdf() });
+    const popup = organizer.waitForEvent('popup');
+    await organizer.getByRole('link', { name: /^Present:/ }).click();
+    const fallback = await popup;
+    await count(fallback, '1 / 3');
+    assert.ok(await fallback.locator('#deck-download').isVisible());
+    assert.equal(await fallback.locator('.file-menu-trigger').count(), 0);
+    await fallback.keyboard.press('Space');
+    await count(fallback, '2 / 3');
+    await fallback.keyboard.press('PageDown');
+    await count(fallback, '3 / 3');
+  } finally {
+    await noPopoverContext.close();
+  }
+  console.log('PASS direct PDF download and keyboard navigation without popover support');
 
   // Wait for the first visit's complete offline copy, then open a new window
   // with the network disabled and reload it while presenting.

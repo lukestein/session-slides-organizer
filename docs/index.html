@@ -114,8 +114,8 @@
         <li><b>Add each talk.</b> Drop in slides from a USB stick, email, Dropbox, etc., or paste a
           link to an online presentation, such as Google Slides.</li>
         <li><b>Put them in order.</b> Drag rows into speaking order and give each a clean title.</li>
-        <li><b>Present.</b> <em>Open in browser</em> shows a presentation full screen, with a pop-up
-          slide picker and clicker support. <em>Presenter view</em> adds a separate audience output if
+        <li><b>Present.</b> Each talk opens in a new tab, with a pop-up
+          slide picker and clicker support. <em>Presenter view (second screen)</em> adds an audience window if
           you have multiple screens. <kbd>?</kbd> shows keyboard shortcuts.</li>
         <li><b>Keep the session.</b> Download a ZIP of all the presentation files, numbered in order.
           Use it on any computer, or drop it back into slideorg.org to pick up where you left off. The
@@ -128,14 +128,14 @@
 
     <p id="status" class="sr-only" role="status"></p>
 
-    <p class="caveat" id="deck-caveat" hidden><b aria-hidden="true">*</b> PowerPoint slides open in a
+    <p class="caveat" id="deck-caveat" hidden><sup class="deck-caveat-mark" aria-hidden="true">*</sup> PowerPoint slides open in a
       built-in viewer with fewer features, and may not match PowerPoint exactly. To present in
-      PowerPoint on this computer, click <b>Download</b> and open the file.</p>
+      PowerPoint on this computer, click the download icon and open the file.</p>
     <p class="caveat" id="google-caveat" hidden><b aria-hidden="true">†</b> Saved from Google Slides as
       a PDF: each slide appears in its finished state, without animations or transitions, and video
       and audio don’t play.</p>
     <p class="caveat" id="link-caveat" hidden>Links open on their own site and need the internet.
-      For Google Slides, <b>Get PDF</b> keeps a copy here for offline use. A link straight to a PDF
+      For Google Slides, <b>Save PDF</b> keeps a copy here for offline use. A link straight to a PDF
       or PowerPoint file is downloaded when the site allows it.</p>
     <p class="caveat" id="video-caveat" hidden>YouTube videos play from YouTube, so they need the
       internet. Some videos’ owners don’t allow them to be played on other sites; play those on
@@ -164,10 +164,13 @@
         <div class="file-details"><span class="filename"></span><span class="metadata"></span><a class="source-link" target="_blank" rel="noopener noreferrer" draggable="false" hidden></a><button type="button" class="refresh-source" hidden>Refresh</button></div>
       </div>
       <div class="actions">
-        <a class="button primary open-pdf" target="_blank" rel="noopener" draggable="false">Open in browser</a>
-        <a class="button download" download>Download</a>
+        <a class="button primary open-pdf" target="_blank" rel="noopener" draggable="false">Present</a>
+        <a class="button download" download>
+          <svg class="download-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 21H6V3h8l4 4v4m-4-8v5h4m0 5v8m-3-3 3 3 3-3"/></svg>
+          <span class="download-label">Download</span>
+        </a>
         <button type="button" class="button get-pdf" hidden
-          title="Fetch a PDF copy from Google, so the talk works offline and goes in the ZIP">Get PDF</button>
+          title="Save a PDF copy in this list for offline use and session ZIP export">Save PDF</button>
       </div>
       <button type="button" class="icon-button remove" title="Remove file">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">

@@ -15,8 +15,9 @@ export function needsCaveat(extension) {
 // `filename` is the name a download should carry, which follows the position
 // and the title. `source` is the file's own name, shown beside the title when
 // the two say different things.
-export function presentUrl(fileUrl, title, filename, source) {
+export function presentUrl(fileUrl, title, filename, source, savedPdf = false) {
   const parameters = new URLSearchParams({ src: fileUrl, title, name: filename, file: source });
+  if (savedPdf) parameters.set("saved-pdf", "1");
   return `./present.html?${parameters}`;
 }
 

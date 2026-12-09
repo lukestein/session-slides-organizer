@@ -168,14 +168,16 @@ Update the version numbers in this file and review the vendor diff. Keep PDF.js 
 
 ## Presenting in the browser
 
-**Open in browser** opens the file in a new tab, so it can go to the projector while the list
+**Present** opens the file in a new tab, so it can go to the projector while the list
 stays on the laptop. PDFs and PowerPoint decks share one presenter: the same keys, the same
 thumbnail strip, the same blanking. Parsing and rendering happen on this computer and nothing is
 uploaded. PowerPoint rows carry an asterisk pointing at the rendering caveat; PDFs do not need
 one, since PDF.js is the engine Firefox ships.
 
-The presenter's own bar carries **Download**, which hands over the same numbered file the row
-would, and, for a PDF, **Open original**, which opens it in the browser's own viewer.
+Both views offer **Download** with the same numbered filename: an icon in the list, which
+downloads at once, and in the presenter's bar. For PDFs the presenter puts it in a menu,
+**Original file** (or **Saved PDF** for a Google Slides export), beside **Open in PDF viewer**.
+The list keeps one action per button, so its download icon means the same on every row.
 
 ### Presenter behaviour
 
@@ -278,7 +280,7 @@ What does not:
   added to the list at all.
 - A PDF in the presenter gives up what the browser's own viewer offers around the page: its
   toolbar, printing, and find across the whole document — the browser's own find reaches only the
-  page on screen. **Open original** is one click away for all of it.
+  page on screen. Choose **Open in PDF viewer** in the presenter's file menu for those features.
 - Fidelity is close but not exact. Autofit text can wrap differently from PowerPoint, and
   picture placeholders may pick up a border PowerPoint does not draw. Decks that rely on fonts
   the room computer lacks will substitute, as they would in PowerPoint.
@@ -439,7 +441,7 @@ a crash or a closed tab on the room computer does not lose it. Nothing leaves th
 - **What is stored.** One small record holds the ZIP name and, for each row in order, an id, its
   link, and its title if someone chose one. Each file is stored once, under its row's id, in a
   separate store. Typing a title or dragging a row rewrites only the record; a file is written
-  when its row appears and deleted when its row goes. A file fetched again (Refresh, Get PDF)
+  when its row appears and deleted when its row goes. A file fetched again (Refresh, Save PDF)
   gets a new row, and so a new id.
 - **When.** `updateList()`, title edits and the ZIP name schedule a save 400 ms later. Hiding the
   tab saves at once.
@@ -670,7 +672,7 @@ button is clicked, so an ordinary visit downloads none of its 5 MB. After a new 
   disabled state for when that tab has gone.
 - [x] Link rows for decks that live at a URL: Google Slides, PowerPoint for the web, Canva and
   the rest. See **Online presentations** in the README. Google Slides presentations can also be fetched as a PDF.
-- [ ] Try **Get PDF** on the classroom network, and on a deck shared only within a school's
+- [ ] Try **Save PDF** on the classroom network, and on a deck shared only within a school's
   Google domain rather than with anyone who has the link, to see how the refusal reads.
 - [x] Keep the list across a refresh or a closed tab. See **Saving the list in the browser** above.
 - [x] Open offline once visited. See **Working offline** above.

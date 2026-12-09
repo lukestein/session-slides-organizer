@@ -12,18 +12,24 @@
 import { holdUntilClosed, newId, openAudienceWindow, openChannel, trackAudiences } from "./audience-channel.mjs";
 import { extensionOf, makeMove, mimeTypes, moveFor, moveForClick, openDeck } from "./deck-open.mjs";
 import { openVideoPlayer, openVideoRemote, videoKey } from "./deck-video.mjs";
+import { addPdfFileMenu } from "./file-menu.mjs";
 
 const stage = document.querySelector("#deck-stage");
 const counter = document.querySelector("#deck-count");
+const jumpControl = document.querySelector("#deck-jump-control");
+const currentSlide = document.querySelector("#deck-current-slide");
+const slideJump = document.querySelector("#deck-slide-jump");
+const slideTotal = document.querySelector("#deck-slide-total");
 const heading = document.querySelector("#deck-title");
 const sourceName = document.querySelector("#deck-source");
 const fullscreen = document.querySelector("#deck-fullscreen");
+const fullscreenLabel = fullscreen.querySelector("span");
 const blank = document.querySelector("#deck-blank");
 const picker = document.querySelector("#deck-picker");
 const help = document.querySelector("#deck-help");
 const downloadLink = document.querySelector("#deck-download");
-const original = document.querySelector("#deck-original");
 const presenterButton = document.querySelector("#deck-presenter");
+const presenterLabel = presenterButton.querySelector("span");
 const side = document.querySelector("#deck-side");
 const upNext = document.querySelector("#deck-upnext");
 const builds = document.querySelector("#deck-builds");
@@ -68,12 +74,19 @@ function message(text) {
 }
 
 function updateCount() {
-  if (!deck) return;
-  if (deck.video) {
-    counter.textContent = "";
-    return;
+  if (!deck || deck.video) return;
+  const current = deck.index + 1;
+  const count = `${current} / ${deck.count}`;
+  if (counter.textContent !== count) {
+    counter.textContent = count;
+    currentSlide.textContent = current;
+    currentSlide.setAttribute("aria-label", `Jump to slide, currently ${current} of ${deck.count}`);
   }
-  counter.textContent = `${deck.index + 1} / ${deck.count}`;
+  if (jumpControl.hidden) {
+    jumpControl.style.setProperty("--slide-digits", String(deck.count).length);
+    slideTotal.textContent = `/ ${deck.count}`;
+    jumpControl.hidden = false;
+  }
   // picker.children is an HTMLCollection, which has no entries().
   Array.from(picker.children).forEach((thumb, index) => {
     thumb.classList.toggle("current", index === deck.index);
@@ -194,17 +207,64 @@ function fillPicker() {
     thumb.append(Object.assign(document.createElement("span"), {
       className: "deck-thumb-number", textContent: String(index + 1),
     }));
-    thumb.addEventListener("click", () => {
-      resume();
-      deck?.goTo(index);
-      showPicker(false);
-      changed();
-    });
+    thumb.addEventListener("click", () => jumpToSlide(index));
     return thumb;
   }));
   for (const thumb of picker.children) watcher.observe(thumb);
   updateCount();
 }
+
+function jumpToSlide(index) {
+  resume();
+  deck.goTo(index);
+  showPicker(false);
+  changed();
+}
+
+// Focus goes back to the button only when the keyboard opened the box. A
+// focused button in the bar would take Space from the clicker and keep the
+// bar up in full screen.
+let jumpFromKeyboard = false;
+currentSlide.addEventListener("click", event => {
+  jumpFromKeyboard = event.detail === 0;
+  slideJump.value = String(deck.index + 1);
+  currentSlide.hidden = true;
+  slideJump.hidden = false;
+  slideJump.focus();
+  slideJump.select();
+});
+
+function closeSlideJump() {
+  slideJump.hidden = true;
+  slideJump.setCustomValidity("");
+  currentSlide.hidden = false;
+}
+
+slideJump.addEventListener("blur", closeSlideJump);
+slideJump.addEventListener("input", () => slideJump.setCustomValidity(""));
+slideJump.addEventListener("keydown", event => {
+  event.stopPropagation();
+  if (event.isComposing || (event.key !== "Enter" && event.key !== "Escape")) return;
+  event.preventDefault();
+  if (event.key === "Enter") {
+    const value = slideJump.value.trim();
+    const number = Number(value);
+    if (!/^\d+$/.test(value) || number < 1 || number > deck.count) {
+      slideJump.setCustomValidity(`Enter a slide number from 1 to ${deck.count}.`);
+      slideJump.reportValidity();
+      slideJump.select();
+      return;
+    }
+    jumpToSlide(number - 1);
+    // Leave focus on the page, so the next Space or clicker press moves on.
+    // Firefox keeps focus on an input as it hides, so let it go first.
+    slideJump.blur();
+    closeSlideJump();
+    return;
+  }
+  closeSlideJump();
+  if (jumpFromKeyboard) currentSlide.focus();
+});
 
 function step(move) {
   return () => { resume(); move(); changed(); };
@@ -212,6 +272,23 @@ function step(move) {
 
 document.querySelector("#deck-prev").addEventListener("click", step(() => deck?.prev()));
 document.querySelector("#deck-next").addEventListener("click", step(() => deck?.next()));
+
+// A popover can light-dismiss at pointerup, before the slide receives click.
+// Remember whether the gesture started with the menu open.
+let dismissFileMenuOnClick = false;
+document.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  dismissFileMenuOnClick = stage.contains(event.target)
+    && Boolean(document.querySelector(".file-menu")?.matches(":popover-open"));
+}, { capture: true });
+document.addEventListener("click", event => {
+  if (!dismissFileMenuOnClick || event.detail === 0) return;
+  dismissFileMenuOnClick = false;
+  if (!stage.contains(event.target)) return;
+  document.querySelector(".file-menu:popover-open")?.hidePopover();
+  event.preventDefault();
+  event.stopPropagation();
+}, { capture: true });
 
 // Click the current slide to advance, or its leftmost eighth to go back.
 // Shared with the audience window so links, media and letterboxing behave
@@ -269,17 +346,32 @@ fullscreen.addEventListener("click", async () => {
   if (worked) return;
   // Point at the browser's own full screen rather than looking broken.
   const shortcut = navigator.platform.startsWith("Mac") ? "⌃⌘F" : "F11";
-  fullscreen.textContent = `Use ${shortcut}`;
-  setTimeout(() => { fullscreen.textContent = "Full screen"; }, 4000);
+  fullscreenLabel.textContent = `Use ${shortcut}`;
+  setTimeout(() => {
+    if (!document.fullscreenElement) fullscreenLabel.textContent = "Full screen";
+  }, 4000);
 });
 
 document.addEventListener("fullscreenchange", () => {
-  fullscreen.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+  fullscreenLabel.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
 });
 
 document.addEventListener("keydown", event => {
-  const move = moveFor(event);
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const fileMenu = document.querySelector(".file-menu");
+  if (fileMenu?.matches(":popover-open")) {
+    // The menu keeps its navigation and activation keys. A clicker, including
+    // one that sends Space, dismisses it and continues through slide navigation.
+    if (["Escape", "Tab", "Enter", "Shift"].includes(event.key)) return;
+    fileMenu.hidePopover();
+    if (document.activeElement?.closest(".deck-bar")) document.activeElement.blur();
+  }
+  // Space works the slide-number and file buttons only for someone tabbing
+  // through the bar; after a mouse click it still advances, as on every other
+  // button there.
+  if (event.key === " " && event.target.matches?.(":focus-visible")
+      && (event.target === currentSlide || event.target.closest(".file-menu-trigger"))) return;
+  const move = moveFor(event);
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   // A video takes play, pause and skipping; blanking and the guide work as
   // for slides, and any key that moves brings a blanked screen back.
@@ -527,7 +619,7 @@ function setPresenterView(on) {
   presenterView = on;
   document.body.classList.toggle("presenter-view", on);
   side.hidden = !on;
-  presenterButton.textContent = on ? "Leave presenter view" : "Presenter view";
+  presenterLabel.textContent = on ? "Leave presenter view" : "Presenter view (second screen)";
   presenterButton.title = on
     ? "Back to one screen: the slides fill this tab, and the audience screen waits"
     : "Notes, the next slide and a timer here, with the slides on a second screen";
@@ -627,11 +719,9 @@ async function startVideo(parameters, title) {
   document.body.classList.add("video-talk");
   document.querySelector("#deck-slides").hidden = true;
   document.title = title ? `Playing ${title}` : "Playing a video";
-  original.href = `https://www.youtube.com/watch?v=${video}`;
-  original.textContent = "Open on YouTube";
-  original.title = "Watch this video on YouTube itself";
-  original.rel = "noopener noreferrer";
-  original.hidden = false;
+  const youtubeLink = document.querySelector("#deck-youtube");
+  youtubeLink.href = `https://www.youtube.com/watch?v=${video}`;
+  youtubeLink.hidden = false;
   // The cover comes from the organizer tab, which may let it go, so keep a copy.
   let cover = null;
   const coverSource = parameters.get("cover") ?? "";
@@ -704,9 +794,9 @@ async function start() {
   downloadLink.download = filename || "presentation";
   downloadLink.hidden = false;
   if (extension === "pdf") {
-    // Links, search and printing live in the browser's own PDF viewer.
-    original.href = ours;
-    original.hidden = false;
+    addPdfFileMenu(downloadLink, ours, "deck-button deck-file-action", {
+      label: parameters.has("saved-pdf") ? "Saved PDF" : "Original file",
+    });
   }
 
   try {

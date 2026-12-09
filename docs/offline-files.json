@@ -11,6 +11,7 @@
  "favicon-32.png",
  "favicon.svg",
  "file-identity.mjs",
+ "file-menu.mjs",
  "index.html",
  "links.mjs",
  "pdf-document.mjs",
