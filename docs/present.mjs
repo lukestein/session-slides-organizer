@@ -16,6 +16,10 @@ import { addPdfFileMenu } from "./file-menu.mjs";
 
 const stage = document.querySelector("#deck-stage");
 const counter = document.querySelector("#deck-count");
+const jumpControl = document.querySelector("#deck-jump-control");
+const currentSlide = document.querySelector("#deck-current-slide");
+const slideJump = document.querySelector("#deck-slide-jump");
+const slideTotal = document.querySelector("#deck-slide-total");
 const heading = document.querySelector("#deck-title");
 const sourceName = document.querySelector("#deck-source");
 const fullscreen = document.querySelector("#deck-fullscreen");
@@ -70,12 +74,19 @@ function message(text) {
 }
 
 function updateCount() {
-  if (!deck) return;
-  if (deck.video) {
-    counter.textContent = "";
-    return;
+  if (!deck || deck.video) return;
+  const current = deck.index + 1;
+  const count = `${current} / ${deck.count}`;
+  if (counter.textContent !== count) {
+    counter.textContent = count;
+    currentSlide.textContent = current;
+    currentSlide.setAttribute("aria-label", `Jump to slide, currently ${current} of ${deck.count}`);
   }
-  counter.textContent = `${deck.index + 1} / ${deck.count}`;
+  if (jumpControl.hidden) {
+    jumpControl.style.setProperty("--slide-digits", String(deck.count).length);
+    slideTotal.textContent = `/ ${deck.count}`;
+    jumpControl.hidden = false;
+  }
   // picker.children is an HTMLCollection, which has no entries().
   Array.from(picker.children).forEach((thumb, index) => {
     thumb.classList.toggle("current", index === deck.index);
@@ -196,17 +207,54 @@ function fillPicker() {
     thumb.append(Object.assign(document.createElement("span"), {
       className: "deck-thumb-number", textContent: String(index + 1),
     }));
-    thumb.addEventListener("click", () => {
-      resume();
-      deck?.goTo(index);
-      showPicker(false);
-      changed();
-    });
+    thumb.addEventListener("click", () => jumpToSlide(index));
     return thumb;
   }));
   for (const thumb of picker.children) watcher.observe(thumb);
   updateCount();
 }
+
+function jumpToSlide(index) {
+  resume();
+  deck.goTo(index);
+  showPicker(false);
+  changed();
+}
+
+currentSlide.addEventListener("click", () => {
+  slideJump.value = String(deck.index + 1);
+  currentSlide.hidden = true;
+  slideJump.hidden = false;
+  slideJump.focus();
+  slideJump.select();
+});
+
+function closeSlideJump() {
+  slideJump.hidden = true;
+  slideJump.setCustomValidity("");
+  currentSlide.hidden = false;
+}
+
+slideJump.addEventListener("blur", closeSlideJump);
+slideJump.addEventListener("input", () => slideJump.setCustomValidity(""));
+slideJump.addEventListener("keydown", event => {
+  event.stopPropagation();
+  if (event.isComposing || (event.key !== "Enter" && event.key !== "Escape")) return;
+  event.preventDefault();
+  if (event.key === "Enter") {
+    const value = slideJump.value.trim();
+    const number = Number(value);
+    if (!/^\d+$/.test(value) || number < 1 || number > deck.count) {
+      slideJump.setCustomValidity(`Enter a slide number from 1 to ${deck.count}.`);
+      slideJump.reportValidity();
+      slideJump.select();
+      return;
+    }
+    jumpToSlide(number - 1);
+  }
+  closeSlideJump();
+  currentSlide.focus();
+});
 
 function step(move) {
   return () => { resume(); move(); changed(); };
@@ -301,7 +349,7 @@ document.addEventListener("fullscreenchange", () => {
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   if (document.querySelector(".file-menu")?.matches(":popover-open")
-      || (event.key === " " && event.target.closest?.(".file-menu-trigger"))) return;
+      || (event.key === " " && (event.target === currentSlide || event.target.closest?.(".file-menu-trigger")))) return;
   const move = moveFor(event);
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   // A video takes play, pause and skipping; blanking and the guide work as

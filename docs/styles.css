@@ -783,10 +783,26 @@ main kbd {
 }
 
 .deck-count {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: #b4b4bd;
 }
+.deck-count :is(button, input) {
+  width: max(2rem, calc(var(--slide-digits) * 1ch + 1rem));
+  padding: .2rem .25rem;
+  text-align: center;
+  color: #f2f2f4;
+  border: 1px solid #3c3c46;
+  border-radius: .35rem;
+  background: #2c2c34;
+  font-variant-numeric: inherit;
+}
+.deck-count button { cursor: pointer; }
+.deck-count button:hover { background: #3a3a44; }
+.deck-count input { background: #101014; }
 
 .deck-button {
   font: inherit;

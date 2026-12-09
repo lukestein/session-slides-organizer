@@ -36,7 +36,7 @@ For a presentation that lives online, paste its link into the field under **Drop
 
 ![A PDF open in the presenter, a research chart filling the screen, with the title, slide count and presentation controls in a bar along the top](media/presenter.png)
 
-Press **G** to see every slide as a strip of thumbnails along the bottom, and click one to jump to it.
+Click the current slide number, type a new number, and press **Enter** to jump there. Press **G** to see every slide as a strip of thumbnails along the bottom, and click one to jump to it.
 
 ![The same presenter with the slide picker raised along the foot of the screen](media/slide-picker.png)
 

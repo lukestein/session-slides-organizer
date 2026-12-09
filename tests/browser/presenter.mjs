@@ -234,6 +234,28 @@ try {
   console.log('PASS presenter PDF file menu, numbered download and click-to-dismiss without advancing');
   await live(second);
   await wait(audience, () => document.querySelector('.audience-stage canvas'));
+  await audience.locator('.annotationLayer a').first().waitFor({ state: 'visible' });
+  const currentSlide = second.locator('#deck-current-slide');
+  const slideJump = second.getByRole('textbox', { name: 'Slide number' });
+  await currentSlide.click();
+  await slideJump.press('ArrowRight');
+  await slideJump.press('b');
+  assert.ok(!await second.locator('#deck-blank').isVisible());
+  await slideJump.fill('4');
+  await slideJump.press('Enter');
+  assert.match(await slideJump.evaluate(el => el.validationMessage), /1 to 3/);
+  assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
+  await slideJump.press('Escape');
+  await slideJump.waitFor({ state: 'hidden' });
+  await currentSlide.press('Space');
+  await slideJump.fill('3');
+  await slideJump.press('Enter');
+  await count(second, '3 / 3');
+  await slideJump.waitFor({ state: 'hidden' });
+  await audience.locator('.annotationLayer a').first().waitFor({ state: 'hidden' });
+  await audience.keyboard.press('Home');
+  await count(second, '1 / 3');
+  console.log('PASS slide number entry, validation, cancellation and synchronized jump');
   // PDF fits must follow actual stage bounds after leaving full screen.
   const fits = async page => {
     await wait(page, () => {

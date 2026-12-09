@@ -32,7 +32,12 @@
       </div>
       <div class="deck-controls">
         <div class="deck-navigation">
-          <span class="deck-count" id="deck-count" role="status"></span>
+          <span class="sr-only" id="deck-count" role="status"></span>
+          <div class="deck-count" id="deck-jump-control" hidden>
+            <button type="button" id="deck-current-slide" title="Jump to slide"></button>
+            <input id="deck-slide-jump" type="text" inputmode="numeric" aria-label="Slide number" autocomplete="off" hidden>
+            <span id="deck-slide-total" aria-hidden="true"></span>
+          </div>
           <button type="button" class="deck-button deck-icon-button" id="deck-slides"
             title="Show all slides (G). B blanks the screen black, W white.">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></svg>
