@@ -101,7 +101,7 @@ A link row stands in the running order like any other talk, with a web icon wher
 Google Slides links do more, for presentations shared with **Anyone with the link**:
 
 - **A preview and the presentation's name** arrive as soon as the link is added. Google does not say how many slides there are until the whole PDF is fetched, so the count waits for **Save PDF**. If the preview cannot be loaded (a private presentation, or no network yet), the web icon stays, and clicking it tries again.
-- **Save PDF** fetches a PDF copy from Google into the list. The row becomes an ordinary PDF row, so it presents in the organizer's own presenter, works offline, and goes in the session ZIP. A small **Google Slides ↗** link beside the filename still opens the live presentation. Its **Present** button carries a dagger (†) pointing at what the PDF leaves out: each slide appears in its finished state, without animations or transitions, and video and audio don't play.
+- **Save PDF** fetches a PDF copy from Google into the list. The row becomes an ordinary PDF row, so it presents in the organizer's own presenter, works offline, and goes in the session ZIP. A small **Google Slides ↗** link beside the filename still opens the live presentation. In that row, **Present** and both **Saved PDF** menu actions carry a dagger (†) pointing at what the PDF leaves out: each slide appears in its finished state, without animations or transitions, and video and audio don't play.
 
 Both ask Google anonymously, without your Google sign-in, which is why a private presentation is refused. When **Save PDF** is refused, the organizer offers a **Download the PDF from Google** link, which downloads it in your own browser, signed in. Drop the downloaded file into the list.
 

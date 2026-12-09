@@ -583,6 +583,13 @@ main kbd {
 .deck-bar .contract-icon, :fullscreen .deck-bar .expand-icon { display: none; }
 :fullscreen .deck-bar .contract-icon { display: block; }
 .file-menu-trigger svg.file-menu-chevron { width: .8em; }
+.actions > .file-menu-trigger { position: relative; }
+.actions > .file-menu-trigger .file-menu-chevron {
+  position: absolute;
+  inset-inline-start: calc(50% + .85em);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
 .file-menu {
   --file-menu-width: 11rem;
   position: fixed;
@@ -615,6 +622,7 @@ main kbd {
 }
 .file-menu a:hover { background: #edf4eb; }
 .file-menu a:focus-visible { outline-offset: -2px; }
+.file-menu sup { margin-inline-start: .12em; transform: translateY(-.2em); }
 .get-pdf:disabled { cursor: wait; opacity: .7; }
 .link-thumbnail { background: #f5f7f3; color: #6f8a78; }
 .preview-button {

@@ -1,6 +1,8 @@
 // PDFs have two distinct file actions. Keep the existing download link so its
 // filename can still follow the title and position in the organizer.
-export function addPdfFileMenu(download, url, buttonClass, { label = "Original file", iconOnly = false } = {}) {
+export function addPdfFileMenu(download, url, buttonClass, {
+  label = "Original file", iconOnly = false, googleFootnote = false,
+} = {}) {
   const menu = document.createElement("div");
   if (typeof menu.showPopover !== "function") return;
   menu.popover = "auto";
@@ -26,6 +28,13 @@ export function addPdfFileMenu(download, url, buttonClass, { label = "Original f
   open.rel = "noopener";
   open.draggable = false;
   open.textContent = "Open in PDF viewer";
+
+  if (googleFootnote) {
+    for (const action of [download, open]) {
+      action.append(Object.assign(document.createElement("sup"), { textContent: "†", ariaHidden: "true" }));
+      action.setAttribute("aria-describedby", "google-caveat");
+    }
+  }
 
   menu.addEventListener("beforetoggle", event => {
     if (event.newState !== "open") return;

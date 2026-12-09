@@ -741,8 +741,6 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       }));
       openPdf.setAttribute("aria-label",
         `Present: ${file.name}. Saved from Google Slides, without animations, video or audio.`);
-      download.setAttribute("aria-label",
-        `Download ${file.name}. Saved from Google Slides, without animations, video or audio.`);
     }
     if (link) {
       // Where the file came from, for presenting from the live deck instead,
@@ -763,6 +761,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       addPdfFileMenu(download, url, "button", {
         label: link?.googleId ? "Saved PDF" : "Original file",
         iconOnly: true,
+        googleFootnote: Boolean(link?.googleId),
       });
     }
   } else {
