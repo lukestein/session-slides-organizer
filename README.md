@@ -32,7 +32,7 @@ For a presentation that lives online, paste its link into the field under **Drop
 
 ### 3. Present from the browser
 
-**Open in browser** opens the presentation in a new tab, so the presenter's view can go to the projector while the list stays on the laptop. PDFs and PowerPoint files use the same presenter, with the same keys.
+**Present in browser** opens the presentation in a new tab, so the presenter's view can go to the projector while the list stays on the laptop. PDFs and PowerPoint files use the same presenter, with the same keys.
 
 ![A PDF open in the presenter, a research chart filling the screen, with the title, slide count, Open original, Download, All slides and Full screen buttons in a bar along the top](media/presenter.png)
 
@@ -70,8 +70,8 @@ The presentation is read into memory before it is shown, so closing the organize
 
 Most rooms mirror the laptop or podium screen onto the projector, and nothing above changes for them. Where the projector is a separate display, the speaker can see their next slide, notes and a timer while the room sees only the slide.
 
-- **For one talk**, click **Presenter view** in the presenter bar. A second window opens: drag it to the projector and click **Full screen** there. In Chrome and Edge, **Full screen on the other display** does the moving for you, after asking once for permission. The presenter tab now shows the current slide, the next one, the speaker notes from a PowerPoint file, the time elapsed (**×** hides it) and the time of day, with every slide along the bottom.
-- **For a whole session**, click **Open audience screen** under the list before the first talk, and move that window to the projector and make it full screen. From then on, every talk opened with **Open in browser** starts in presenter view on the laptop and appears on the projector, replacing the talk before it. Closing a talk's tab sends the projector back to a branded waiting screen with instructions. Opening an earlier talk's tab again offers **Show this talk** to put it back up.
+- **For one talk**, click **Presenter view (second screen)** in the presenter bar. A second window opens: drag it to the projector and click **Full screen** there. In Chrome and Edge, **Full screen on the other display** does the moving for you, after asking once for permission. The presenter tab now shows the current slide, the next one, the speaker notes from a PowerPoint file, the time elapsed (**×** hides it) and the time of day, with every slide along the bottom.
+- **For a whole session**, click **Open audience screen** under the list before the first talk, and move that window to the projector and make it full screen. From then on, every talk opened with **Present in browser** starts in presenter view on the laptop and appears on the projector, replacing the talk before it. Closing a talk's tab sends the projector back to a branded waiting screen with instructions. Opening an earlier talk's tab again offers **Show this talk** to put it back up.
 
 Both windows work: the keys, a clicker, a click on a thumbnail, and a link inside a slide move the talk in either one, and the other follows. **B** and **W** blank the projector, while the presenter view keeps the slide in view, dimmed, so the speaker knows where they are. **Leave presenter view** returns the tab to a single screen and frees the projector. The windows talk to each other inside this browser only: nothing is sent anywhere.
 
@@ -83,7 +83,7 @@ Both windows work: the keys, a clicker, a click on a thumbnail, and a link insid
 - Positions are padded with zeros when there are enough talks to need it, so sorting by filename keeps the order.
 - A `session.md` goes in alongside the files, listing the running order in plain Markdown, so a printed or emailed ZIP still makes sense to a human.
 
-You can also download any single presentation from its row, with the same numbered name.
+You can also download any single presentation from its row, with the same numbered name. For PDFs, find **Download** under **Original file**, or **Saved PDF** for a copy from Google Slides.
 
 ### 5. Pick the session up again
 
@@ -128,7 +128,7 @@ Videos stream from YouTube, so they need the internet when they play, and the pl
 
 Other services keep their presentations behind their own sign-in and offer no comparable export, so their rows are links only. In the session ZIP, a link is a line in `session.md` rather than a file, and comes back when the ZIP is dropped in again.
 
-If you import a session ZIP with a saved copy for a link-only row, the row keeps its position and any title you entered. **Open in browser** presents the saved PDF, and **Google Slides ↗** opens the current online presentation. If the row already has a PDF, it keeps that copy.
+If you import a session ZIP with a saved copy for a link-only row, the row keeps its position and any title you entered. **Present in browser** presents the saved PDF, and **Google Slides ↗** opens the current online presentation. If the row already has a PDF, it keeps that copy.
 
 ## Good to know
 
@@ -149,7 +149,7 @@ If you import a session ZIP with a saved copy for a link-only row, the row keeps
 
 - **Keynote files cannot be shown in the browser.** Apple keeps the slides in a format with no public specification, and no browser-side reader for it exists. A Keynote row still has its preview, a Download button, and a place in the ZIP. To present one from the browser, use **File → Export To** in Keynote and choose PDF or PowerPoint. Some `.key` files are folders rather than single files, and those cannot be added to the list at all.
 - **PowerPoint slides are close to, but not exactly, what PowerPoint shows.** Text can wrap differently, and presentations that use fonts the room computer does not have will substitute others, as they would in PowerPoint itself. PowerPoint rows carry an asterisk as a reminder. For a talk where every detail matters, use **Download** and present from PowerPoint.
-- **PDFs in the presenter give up the browser's own viewer around the page,** meaning its toolbar, printing, and find across the whole document. The **Open original** button in the presenter bar hands the file to the browser's own PDF viewer for all of that.
+- **PDFs in the presenter give up the browser's own viewer around the page,** meaning its toolbar, printing, and find across the whole document. Choose **Open in PDF viewer** under **Original file** (or **Saved PDF**) in the presenter or the list for those features.
 - **Full screen** uses the browser's own full-screen mode. If a browser refuses it, the button names that browser's own shortcut, and the presenter fills its tab either way.
 
 ## License and credits

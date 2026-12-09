@@ -14,27 +14,43 @@
 <body class="deck-body">
   <div class="deck-page">
     <div class="deck-bar">
-      <span class="deck-brand" title="Slide Organizer">
-        <svg aria-hidden="true" viewBox="0 0 32 32" width="20" height="20">
-          <rect width="32" height="32" rx="7" fill="#006644"/>
-          <rect x="11" y="5.5" width="16" height="11.5" rx="2" fill="#5fa47f"/>
-          <rect x="8.5" y="9.25" width="16" height="11.5" rx="2" fill="#a9d3b9"/>
-          <rect x="6" y="13" width="16" height="11.5" rx="2" fill="#fff"/>
-        </svg>
-        <span class="site-address">slide<b>org</b><i>.org</i></span>
-      </span>
-      <span class="deck-title" id="deck-title"></span>
-      <span class="deck-source" id="deck-source" hidden></span>
-      <span class="deck-count" id="deck-count" role="status"></span>
-      <a class="deck-button" id="deck-original" target="_blank" rel="noopener"
-        title="Open the original PDF in the browser's own viewer, for search and printing"
-        hidden>Open original</a>
-      <a class="deck-button" id="deck-download" download hidden>Download</a>
-      <button type="button" class="deck-button" id="deck-presenter"
-        title="Notes, the next slide and a timer here, with the slides on a second screen">Presenter view</button>
-      <button type="button" class="deck-button" id="deck-slides"
-        title="Show all slides (G). B blanks the screen black, W white.">All slides</button>
-      <button type="button" class="deck-button" id="deck-fullscreen">Full screen</button>
+      <div class="deck-identity">
+        <span class="deck-brand" title="Slide Organizer">
+          <svg aria-hidden="true" viewBox="0 0 32 32" width="20" height="20">
+            <rect width="32" height="32" rx="7" fill="#006644"/>
+            <rect x="11" y="5.5" width="16" height="11.5" rx="2" fill="#5fa47f"/>
+            <rect x="8.5" y="9.25" width="16" height="11.5" rx="2" fill="#a9d3b9"/>
+            <rect x="6" y="13" width="16" height="11.5" rx="2" fill="#fff"/>
+          </svg>
+          <span class="site-address">slide<b>org</b><i>.org</i></span>
+        </span>
+        <span class="deck-title" id="deck-title"></span>
+        <span class="deck-source" id="deck-source" hidden></span>
+        <a class="deck-button deck-file-action" id="deck-download" download hidden>Download</a>
+        <a class="deck-button deck-file-action" id="deck-youtube" target="_blank" rel="noopener noreferrer"
+          title="Watch this video on YouTube itself" hidden>Open on YouTube</a>
+      </div>
+      <div class="deck-controls">
+        <div class="deck-navigation">
+          <span class="deck-count" id="deck-count" role="status"></span>
+          <button type="button" class="deck-button deck-icon-button" id="deck-slides"
+            title="Show all slides (G). B blanks the screen black, W white.">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></svg>
+            All slides
+          </button>
+        </div>
+        <div class="deck-display-controls">
+          <button type="button" class="deck-button deck-icon-button" id="deck-fullscreen">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+            <span>Full screen</span>
+          </button>
+          <button type="button" class="deck-button deck-icon-button" id="deck-presenter"
+            title="Notes, the next slide and a timer here, with the slides on a second screen">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h14v6m-6 4H3V4m4 14h4m-2-4v4m4-6h8v6h-8zM15 21h4m-2-3v3"/></svg>
+            <span>Presenter view (second screen)</span>
+          </button>
+        </div>
+      </div>
     </div>
     <div class="deck-stage" id="deck-stage">
       <p class="deck-message">Opening presentation…</p>

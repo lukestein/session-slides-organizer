@@ -196,7 +196,7 @@ async function openPresenter(rowSelector, label) {
   return rec.cut(async () => {
     const deadline = Date.now() + 15000;
     while (attached.length === before) {
-      if (Date.now() > deadline) throw new Error(`${label}: clicking "Open in browser" opened no tab`);
+      if (Date.now() > deadline) throw new Error(`${label}: clicking "Present in browser" opened no tab`);
       await sleep(60);
     }
     const entry = attached[attached.length - 1];

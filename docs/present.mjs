@@ -12,18 +12,20 @@
 import { holdUntilClosed, newId, openAudienceWindow, openChannel, trackAudiences } from "./audience-channel.mjs";
 import { extensionOf, makeMove, mimeTypes, moveFor, moveForClick, openDeck } from "./deck-open.mjs";
 import { openVideoPlayer, openVideoRemote, videoKey } from "./deck-video.mjs";
+import { addPdfFileMenu } from "./file-menu.mjs";
 
 const stage = document.querySelector("#deck-stage");
 const counter = document.querySelector("#deck-count");
 const heading = document.querySelector("#deck-title");
 const sourceName = document.querySelector("#deck-source");
 const fullscreen = document.querySelector("#deck-fullscreen");
+const fullscreenLabel = fullscreen.querySelector("span");
 const blank = document.querySelector("#deck-blank");
 const picker = document.querySelector("#deck-picker");
 const help = document.querySelector("#deck-help");
 const downloadLink = document.querySelector("#deck-download");
-const original = document.querySelector("#deck-original");
 const presenterButton = document.querySelector("#deck-presenter");
+const presenterLabel = presenterButton.querySelector("span");
 const side = document.querySelector("#deck-side");
 const upNext = document.querySelector("#deck-upnext");
 const builds = document.querySelector("#deck-builds");
@@ -269,17 +271,21 @@ fullscreen.addEventListener("click", async () => {
   if (worked) return;
   // Point at the browser's own full screen rather than looking broken.
   const shortcut = navigator.platform.startsWith("Mac") ? "⌃⌘F" : "F11";
-  fullscreen.textContent = `Use ${shortcut}`;
-  setTimeout(() => { fullscreen.textContent = "Full screen"; }, 4000);
+  fullscreenLabel.textContent = `Use ${shortcut}`;
+  setTimeout(() => {
+    if (!document.fullscreenElement) fullscreenLabel.textContent = "Full screen";
+  }, 4000);
 });
 
 document.addEventListener("fullscreenchange", () => {
-  fullscreen.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+  fullscreenLabel.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
 });
 
 document.addEventListener("keydown", event => {
-  const move = moveFor(event);
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (document.querySelector(".file-menu")?.matches(":popover-open")
+      || (event.key === " " && event.target.closest?.(".file-menu-trigger"))) return;
+  const move = moveFor(event);
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   // A video takes play, pause and skipping; blanking and the guide work as
   // for slides, and any key that moves brings a blanked screen back.
@@ -527,7 +533,7 @@ function setPresenterView(on) {
   presenterView = on;
   document.body.classList.toggle("presenter-view", on);
   side.hidden = !on;
-  presenterButton.textContent = on ? "Leave presenter view" : "Presenter view";
+  presenterLabel.textContent = on ? "Leave presenter view" : "Presenter view (second screen)";
   presenterButton.title = on
     ? "Back to one screen: the slides fill this tab, and the audience screen waits"
     : "Notes, the next slide and a timer here, with the slides on a second screen";
@@ -627,11 +633,9 @@ async function startVideo(parameters, title) {
   document.body.classList.add("video-talk");
   document.querySelector("#deck-slides").hidden = true;
   document.title = title ? `Playing ${title}` : "Playing a video";
-  original.href = `https://www.youtube.com/watch?v=${video}`;
-  original.textContent = "Open on YouTube";
-  original.title = "Watch this video on YouTube itself";
-  original.rel = "noopener noreferrer";
-  original.hidden = false;
+  const youtubeLink = document.querySelector("#deck-youtube");
+  youtubeLink.href = `https://www.youtube.com/watch?v=${video}`;
+  youtubeLink.hidden = false;
   // The cover comes from the organizer tab, which may let it go, so keep a copy.
   let cover = null;
   const coverSource = parameters.get("cover") ?? "";
@@ -704,9 +708,8 @@ async function start() {
   downloadLink.download = filename || "presentation";
   downloadLink.hidden = false;
   if (extension === "pdf") {
-    // Links, search and printing live in the browser's own PDF viewer.
-    original.href = ours;
-    original.hidden = false;
+    addPdfFileMenu(downloadLink, ours, "deck-button deck-file-action",
+      parameters.has("saved-pdf") ? "Saved PDF" : "Original file");
   }
 
   try {

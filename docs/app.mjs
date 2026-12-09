@@ -3,6 +3,7 @@ import { buildSessionZip, sessionZipSize } from "./session-zip.mjs";
 import { readLooseSession, readSessionZip } from "./session-import.mjs";
 import { isManifestName, parseManifest } from "./session-manifest.mjs";
 import { canPresent, needsCaveat, presentUrl, videoUrl } from "./deck-viewer.mjs";
+import { addPdfFileMenu } from "./file-menu.mjs";
 import { openAudienceWindow, openChannel, trackAudiences } from "./audience-channel.mjs";
 import { findDuplicate, fingerprint } from "./file-identity.mjs";
 import { clearSession, loadSession, saveSession } from "./session-store.mjs";
@@ -92,7 +93,9 @@ function updateDownload(slide, index) {
   slide.download.download = name;
   // The presenter offers the same download, so it needs the same name, which
   // moves with the position and the title.
-  if (slide.presentable) slide.open.href = presentUrl(slide.url, slide.friendlyName, name, slide.file.name);
+  if (slide.presentable) {
+    slide.open.href = presentUrl(slide.url, slide.friendlyName, name, slide.file.name, Boolean(slide.link?.googleId));
+  }
 }
 
 // Every talk in order, for the manifest. A talk that lives online has no file
@@ -728,7 +731,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
   remove.title = file ? "Remove file" : "Remove link";
 
   if (file) {
-    openPdf.setAttribute("aria-label", `Open in browser: ${file.name}`);
+    openPdf.setAttribute("aria-label", `Present in browser: ${file.name}`);
     download.setAttribute("aria-label", `Download ${file.name}`);
     if (link?.googleId) {
       // The dagger points at the note on what a PDF from Google leaves out.
@@ -738,7 +741,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
         }));
       }
       openPdf.setAttribute("aria-label",
-        `Open in browser: ${file.name}. Saved from Google Slides, without animations, video or audio.`);
+        `Present in browser: ${file.name}. Saved from Google Slides, without animations, video or audio.`);
       download.setAttribute("aria-label",
         `Download ${file.name}. Saved from Google Slides, without animations, video or audio.`);
     }
@@ -757,6 +760,9 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       refresh.addEventListener("click", () => refreshFromSource(slide, refresh));
       slide.refresh = refresh;
     }
+    if (extension === "pdf") {
+      addPdfFileMenu(download, url, "button", link?.googleId ? "Saved PDF" : "Original file");
+    }
   } else {
     makeLinkControls(slide, { thumbnail, openPdf, download, getPdf });
   }
@@ -769,7 +775,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       textContent: "*", ariaHidden: "true",
     }));
     openPdf.setAttribute("aria-label",
-      `Open in browser: ${file.name}. May not match PowerPoint exactly.`);
+      `Present in browser: ${file.name}. May not match PowerPoint exactly.`);
   }
   // Every format goes to the presenter: PDFs for the slide picker and blanking,
   // decks because a blob URL would only download them again. updateDownload()
@@ -818,7 +824,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
   remove.addEventListener("click", () => removeSlide(slide));
   row.addEventListener("pointerdown", event => {
     if (drag || slides.length < 2 || !event.isPrimary || event.button !== 0) return;
-    if (event.target.closest("input, a, button:not(.order)")) return;
+    if (event.target.closest("input, a, button:not(.order), .file-menu")) return;
     if (event.pointerType !== "mouse" && !handle.contains(event.target)) return;
     drag = {
       slide,
@@ -1268,7 +1274,7 @@ window.addEventListener("pageshow", event => {
 // than a mirror of this one: a window to move there, after which every talk
 // opened from the list starts in presenter view on this screen and shows on
 // that one. See audience-channel.mjs. Nothing here changes what a row's
-// Open in browser link does; the presenter tab looks for the screen itself.
+// Present in browser link does; the presenter tab looks for the screen itself.
 const audienceTools = document.querySelector("#audience-tools");
 const audienceOpen = document.querySelector("#audience-open");
 const audienceState = document.querySelector("#audience-state");

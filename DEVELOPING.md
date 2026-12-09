@@ -168,14 +168,14 @@ Update the version numbers in this file and review the vendor diff. Keep PDF.js 
 
 ## Presenting in the browser
 
-**Open in browser** opens the file in a new tab, so it can go to the projector while the list
+**Present in browser** opens the file in a new tab, so it can go to the projector while the list
 stays on the laptop. PDFs and PowerPoint decks share one presenter: the same keys, the same
 thumbnail strip, the same blanking. Parsing and rendering happen on this computer and nothing is
 uploaded. PowerPoint rows carry an asterisk pointing at the rendering caveat; PDFs do not need
 one, since PDF.js is the engine Firefox ships.
 
-The presenter's own bar carries **Download**, which hands over the same numbered file the row
-would, and, for a PDF, **Open original**, which opens it in the browser's own viewer.
+Both views offer **Download** with the same numbered filename. For PDFs, **Original file**
+(or **Saved PDF** for a Google Slides export) contains **Download** and **Open in PDF viewer**.
 
 ### Presenter behaviour
 
@@ -278,7 +278,7 @@ What does not:
   added to the list at all.
 - A PDF in the presenter gives up what the browser's own viewer offers around the page: its
   toolbar, printing, and find across the whole document — the browser's own find reaches only the
-  page on screen. **Open original** is one click away for all of it.
+  page on screen. Choose **Open in PDF viewer** in the file menu for those features.
 - Fidelity is close but not exact. Autofit text can wrap differently from PowerPoint, and
   picture placeholders may pick up a border PowerPoint does not draw. Decks that rely on fonts
   the room computer lacks will substitute, as they would in PowerPoint.

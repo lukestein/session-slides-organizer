@@ -65,7 +65,7 @@ const clickSlide = async (page, fraction = .5) => {
 };
 const openTalk = async (organizer, row) => {
   const popup = organizer.waitForEvent('popup');
-  await organizer.locator('#slides .slide').nth(row).getByRole('link', { name: /Open in browser/ }).click();
+  await organizer.locator('#slides .slide').nth(row).getByRole('link', { name: /Present in browser/ }).click();
   const page = await popup;
   await count(page, row === 0 ? '1 / 60' : '1 / 3');
   return page;
@@ -79,6 +79,21 @@ try {
     { name: 'Second.pdf', mimeType: 'application/pdf', buffer: pdf() },
   ]);
   await organizer.locator('#audience-open').waitFor({ state: 'visible' });
+  const pdfRow = organizer.locator('#slides .slide').nth(1);
+  const fileButton = pdfRow.getByRole('button', { name: 'Original file' });
+  await fileButton.focus();
+  await organizer.keyboard.press('Space');
+  const rowMenu = pdfRow.locator('.file-menu');
+  await rowMenu.waitFor({ state: 'visible' });
+  assert.match(await rowMenu.getByRole('link', { name: 'Open in PDF viewer' }).getAttribute('href'), /^blob:/);
+  await organizer.keyboard.press('Escape');
+  await rowMenu.waitFor({ state: 'hidden' });
+  await fileButton.click();
+  const rowDownload = organizer.waitForEvent('download');
+  await rowMenu.getByRole('link', { name: 'Download Second.pdf' }).click();
+  assert.equal((await rowDownload).suggestedFilename(), '2. Second.pdf');
+  await rowMenu.waitFor({ state: 'hidden' });
+  console.log('PASS organizer PDF file menu, keyboard dismissal and numbered download');
   const popup = organizer.waitForEvent('popup');
   await organizer.locator('#audience-open').click();
   const audience = await popup;
@@ -129,7 +144,7 @@ try {
   await wait(fullscreenPage, () => document.body.classList.contains('still'));
   assert.ok(await fullscreenPage.locator('#audience-setup').isVisible());
   assert.equal(await fullscreenPage.locator('#audience-setup').evaluate(el => getComputedStyle(el).opacity), '1');
-  assert.equal(await fullscreenPage.locator('.audience-brand').innerText(), 'slideorg.org');
+  assert.equal((await fullscreenPage.locator('.audience-brand').innerText()).trim(), 'slideorg.org');
   assert.ok(await fullscreenPage.locator('.audience-brand').isVisible());
   const brand = await fullscreenPage.locator('.audience-brand').boundingBox();
   const instructions = await fullscreenPage.locator('#audience-setup').boundingBox();
@@ -198,6 +213,16 @@ try {
   console.log('PASS blank/resume and audience reload');
 
   const second = await openTalk(organizer, 1);
+  await second.getByRole('button', { name: 'Original file' }).press('Space');
+  const presenterMenu = second.locator('.file-menu');
+  await presenterMenu.waitFor({ state: 'visible' });
+  assert.match(await presenterMenu.getByRole('link', { name: 'Open in PDF viewer' }).getAttribute('href'), /^blob:/);
+  const presenterDownload = second.waitForEvent('download');
+  await presenterMenu.getByRole('link', { name: 'Download', exact: true }).click();
+  assert.equal((await presenterDownload).suggestedFilename(), '2. Second.pdf');
+  await presenterMenu.waitFor({ state: 'hidden' });
+  await count(second, '1 / 3');
+  console.log('PASS presenter PDF file menu and numbered download');
   await live(second);
   await wait(audience, () => document.querySelector('.audience-stage canvas'));
   // PDF fits must follow actual stage bounds after leaving full screen.

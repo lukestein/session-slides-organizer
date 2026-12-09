@@ -165,8 +165,8 @@ main {
   --trash-width: 2.5rem;
   --row-gap: .8rem;
   --row-padding: .75rem;
-  --action-width: 15.6rem;
-  --download-width: 6.25rem;
+  --action-width: 17rem;
+  --secondary-action-width: 7.6rem;
   padding-top: 1.35rem;
 }
 .drop-zone, .slide, .zip-row {
@@ -550,11 +550,65 @@ main kbd {
 .metadata { white-space: nowrap; }
 .actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--download-width);
+  grid-template-columns: minmax(0, 1fr) var(--secondary-action-width);
   align-items: center;
   gap: .4rem;
 }
-.download, .get-pdf { grid-column: 2; }
+.actions > :is(.download, .get-pdf, .file-menu-trigger) { grid-column: 2; }
+.actions > :is(.download, .file-menu-trigger) {
+  border-color: transparent;
+  color: var(--muted);
+  padding-inline: .25rem;
+}
+.file-menu-trigger, .deck-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+}
+:is(.file-menu-trigger, .deck-icon-button) svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.file-menu-trigger svg.file-menu-chevron { width: .8em; }
+.file-menu {
+  --file-menu-width: 11rem;
+  position: fixed;
+  inset: var(--file-menu-below)
+    clamp(.5rem, var(--file-menu-right), calc(100% - var(--file-menu-width) - .5rem)) auto auto;
+  width: var(--file-menu-width);
+  margin: 0;
+  padding: .25rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  box-shadow: 0 .45rem 1.1rem #12281f30;
+}
+.file-menu.opens-up { top: auto; bottom: var(--file-menu-above); }
+.file-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 2.4rem;
+  height: auto;
+  padding: .4rem .6rem;
+  border: 0;
+  border-radius: .3rem;
+  color: inherit;
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.file-menu a:hover { background: #edf4eb; }
+.file-menu a:focus-visible { outline-offset: -2px; }
 .get-pdf:disabled { cursor: wait; opacity: .7; }
 .link-thumbnail { background: #f5f7f3; color: #6f8a78; }
 .preview-button {
@@ -594,7 +648,7 @@ main kbd {
 .refresh-source::before { content: "↻ "; text-decoration: none; display: inline-block; margin-right: .1em; }
 .refresh-source:hover { color: var(--accent); }
 .refresh-source:disabled { cursor: wait; opacity: .7; }
-.actions .button { height: 2.75rem; }
+.actions > .button { height: 2.75rem; }
 .icon-button {
   display: grid;
   place-items: center;
@@ -625,13 +679,17 @@ main kbd {
 }
 @media (max-width: 440px) {
   .shell { width: calc(100% - 1.5rem); }
-  main { --order-width: 2.7rem; --preview-width: 3.2rem; --row-gap: .45rem; --row-padding: .55rem; --trash-width: 2rem; --download-width: 4.55rem; }
+  main { --order-width: 2.7rem; --preview-width: 3.2rem; --row-gap: .45rem; --row-padding: .55rem; --trash-width: 2rem; --secondary-action-width: 6.25rem; }
   .position { font-size: 1.08rem; }
   .order { padding-inline: .2rem; gap: .18rem; }
-  .actions .button { padding-inline: .3rem; font-size: .75rem; }
+  .actions > .button { padding-inline: .3rem; font-size: .75rem; }
   .how-it-works { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .how-it-works li { position: relative; padding-left: 2.4rem; }
   .how-it-works li::before { position: absolute; left: 0; top: 0; }
+}
+@media (max-width: 350px) {
+  .actions { grid-template-columns: minmax(0, 1fr); }
+  .actions > :is(.download, .get-pdf, .file-menu-trigger) { grid-column: 1; }
 }
 
 /* Presenter page (present.html) */
@@ -663,6 +721,16 @@ main kbd {
   background: #1b1b21;
   border-bottom: 1px solid #2c2c34;
 }
+.deck-identity, .deck-controls, .deck-navigation, .deck-display-controls {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+}
+.deck-identity { flex: 1; }
+.deck-controls { flex: none; }
+.deck-navigation, .deck-display-controls { gap: .5rem; }
+.deck-display-controls { padding-left: .75rem; border-left: 1px solid #3c3c46; }
 
 /* The site's mark, quietly, ahead of the talk's title; it hides with the rest
    of the bar in full screen. */
@@ -700,7 +768,6 @@ main kbd {
 }
 
 .deck-count {
-  margin-left: auto;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: #b4b4bd;
@@ -718,6 +785,20 @@ main kbd {
 
 .deck-button { white-space: nowrap; }
 .deck-button:hover { background: #3a3a44; }
+.deck-file-action {
+  flex: none;
+  color: #d2d2da;
+  background: transparent;
+  border-color: transparent;
+  text-decoration: none;
+  font-size: .875rem;
+}
+.deck-bar .file-menu {
+  color: #f2f2f4;
+  background: #2c2c34;
+  border-color: #3c3c46;
+}
+.deck-bar .file-menu a:hover { background: #3a3a44; }
 
 .deck-stage {
   display: grid;
@@ -767,6 +848,7 @@ main kbd {
 }
 :fullscreen .deck-bar:hover,
 :fullscreen .deck-bar:focus-within { opacity: 1; }
+:fullscreen .deck-bar:has(:popover-open) { opacity: 1; }
 :fullscreen .deck-edge { top: 0; }
 
 /* B and W blank the screen, as in PowerPoint. */
@@ -1104,6 +1186,13 @@ main kbd {
   /* The bar keeps the mark and gives the wordmark's room to the title. */
   .deck-brand .site-address,
   .deck-brand::after { display: none; }
+}
+
+@media (max-width: 760px) {
+  .deck-bar { flex-wrap: wrap; }
+  .deck-identity { flex-basis: 100%; }
+  .deck-controls { flex: 1; flex-wrap: wrap; justify-content: space-between; }
+  .deck-display-controls { padding-left: 0; border-left: 0; }
 }
 
 /* Audience screen (audience.html): the slide and nothing else, or a quiet
