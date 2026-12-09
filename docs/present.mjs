@@ -358,11 +358,11 @@ document.addEventListener("fullscreenchange", () => {
 
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-  const fileMenu = document.querySelector(".file-menu:popover-open");
-  if (fileMenu) {
-    // The menu keeps the keys that work it. Anything else, a clicker
-    // included, closes it and does what it would have done anyway.
-    if (["Escape", "Tab", "Enter", " ", "Shift"].includes(event.key)) return;
+  const fileMenu = document.querySelector(".file-menu");
+  if (fileMenu?.matches(":popover-open")) {
+    // The menu keeps its navigation and activation keys. A clicker, including
+    // one that sends Space, dismisses it and continues through slide navigation.
+    if (["Escape", "Tab", "Enter", "Shift"].includes(event.key)) return;
     fileMenu.hidePopover();
     if (document.activeElement?.closest(".deck-bar")) document.activeElement.blur();
   }

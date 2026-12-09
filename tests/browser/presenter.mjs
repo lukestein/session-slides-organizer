@@ -222,12 +222,16 @@ try {
   await clickSlide(second);
   await count(second, '2 / 3');
   // A clicker press with the menu open closes it and still moves the talk.
-  await second.getByRole('button', { name: 'Original file' }).click();
-  await presenterMenu.waitFor({ state: 'visible' });
-  await second.keyboard.press('PageDown');
-  await presenterMenu.waitFor({ state: 'hidden' });
-  await count(second, '3 / 3');
-  assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
+  for (const key of ['Space', 'PageDown']) {
+    await second.keyboard.press('Home');
+    await count(second, '1 / 3');
+    await second.getByRole('button', { name: 'Original file' }).click();
+    await presenterMenu.waitFor({ state: 'visible' });
+    await second.keyboard.press(key);
+    await presenterMenu.waitFor({ state: 'hidden' });
+    await count(second, '2 / 3');
+    assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
+  }
   await second.keyboard.press('Home');
   await count(second, '1 / 3');
   console.log('PASS presenter PDF file menu, numbered download, click-to-dismiss without advancing, clicker through open menu');
@@ -362,6 +366,36 @@ try {
     assert.ok(await first.locator('#deck-fullscreen .expand-icon').isVisible());
   }
   console.log('PASS organizer close, audience close detection and single-screen controls');
+
+  // Simulate a browser that has neither the Popover API nor its CSS selector.
+  const noPopoverContext = await browser.newContext();
+  try {
+    noPopoverContext.on('page', page => page.on('pageerror', error => errors.push(error.message)));
+    await noPopoverContext.addInitScript(() => {
+      delete HTMLElement.prototype.showPopover;
+      const select = Document.prototype.querySelector;
+      Document.prototype.querySelector = function (selector) {
+        if (selector.includes(':popover-open')) throw new DOMException('Invalid selector', 'SyntaxError');
+        return select.call(this, selector);
+      };
+    });
+    const organizer = await noPopoverContext.newPage();
+    await organizer.goto(base);
+    await organizer.locator('#files').setInputFiles({ name: 'Fallback.pdf', mimeType: 'application/pdf', buffer: pdf() });
+    const popup = organizer.waitForEvent('popup');
+    await organizer.getByRole('link', { name: /^Present:/ }).click();
+    const fallback = await popup;
+    await count(fallback, '1 / 3');
+    assert.ok(await fallback.locator('#deck-download').isVisible());
+    assert.equal(await fallback.locator('.file-menu-trigger').count(), 0);
+    await fallback.keyboard.press('Space');
+    await count(fallback, '2 / 3');
+    await fallback.keyboard.press('PageDown');
+    await count(fallback, '3 / 3');
+  } finally {
+    await noPopoverContext.close();
+  }
+  console.log('PASS direct PDF download and keyboard navigation without popover support');
 
   // Wait for the first visit's complete offline copy, then open a new window
   // with the network disabled and reload it while presenting.
