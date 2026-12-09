@@ -556,14 +556,23 @@ main kbd {
   align-items: center;
   gap: .4rem;
 }
-.actions > :is(.download, .get-pdf, .file-menu-trigger) { grid-column: 2; }
-.actions > :is(.download, .file-menu-trigger) {
+.actions > :is(.download, .get-pdf) { grid-column: 2; }
+.actions > .download {
   border-color: transparent;
   color: var(--muted);
   padding-inline: .25rem;
 }
-.actions > :is(a.download, .file-menu-trigger) { font-size: 1rem; }
-.actions > .download .download-label, .file-menu .download-icon { display: none; }
+.actions > a.download { font-size: 1rem; }
+.actions > .download .download-label { display: none; }
+.actions > .download.only-action {
+  grid-column: 1;
+  gap: .35em;
+  padding-inline: .9rem;
+  border-color: var(--line);
+  color: var(--ink);
+  font-size: .875rem;
+}
+.actions > .download.only-action .download-label { display: inline; }
 .file-menu-trigger, .deck-icon-button {
   display: inline-flex;
   align-items: center;
@@ -583,13 +592,6 @@ main kbd {
 .deck-bar .contract-icon, :fullscreen .deck-bar .expand-icon { display: none; }
 :fullscreen .deck-bar .contract-icon { display: block; }
 .file-menu-trigger svg.file-menu-chevron { width: .8em; }
-.actions > .file-menu-trigger { position: relative; }
-.actions > .file-menu-trigger .file-menu-chevron {
-  position: absolute;
-  inset-inline-start: calc(50% + .85em);
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-}
 .file-menu {
   --file-menu-width: 11rem;
   position: fixed;
@@ -622,7 +624,6 @@ main kbd {
 }
 .file-menu a:hover { background: #edf4eb; }
 .file-menu a:focus-visible { outline-offset: -2px; }
-.file-menu sup { margin-inline-start: .12em; transform: translateY(-.2em); }
 .get-pdf:disabled { cursor: wait; opacity: .7; }
 .link-thumbnail { background: #f5f7f3; color: #6f8a78; }
 .preview-button {
@@ -697,14 +698,15 @@ main kbd {
   .position { font-size: 1.08rem; }
   .order { padding-inline: .2rem; gap: .18rem; }
   .actions > .button { padding-inline: .3rem; font-size: .75rem; }
-  .actions > :is(a.download, .file-menu-trigger) { font-size: 1rem; }
+  .actions > a.download { font-size: 1rem; }
+  .actions > .download.only-action { padding-inline: .3rem; font-size: .75rem; }
   .how-it-works { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .how-it-works li { position: relative; padding-left: 2.4rem; }
   .how-it-works li::before { position: absolute; left: 0; top: 0; }
 }
 @media (max-width: 350px) {
   .actions { grid-template-columns: minmax(0, 1fr); }
-  .actions > :is(.download, .get-pdf, .file-menu-trigger) { grid-column: 1; }
+  .actions > :is(.download, .get-pdf) { grid-column: 1; }
 }
 
 /* Presenter page (present.html) */

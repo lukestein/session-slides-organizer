@@ -221,7 +221,12 @@ function jumpToSlide(index) {
   changed();
 }
 
-currentSlide.addEventListener("click", () => {
+// Focus goes back to the button only when the keyboard opened the box. A
+// focused button in the bar would take Space from the clicker and keep the
+// bar up in full screen.
+let jumpFromKeyboard = false;
+currentSlide.addEventListener("click", event => {
+  jumpFromKeyboard = event.detail === 0;
   slideJump.value = String(deck.index + 1);
   currentSlide.hidden = true;
   slideJump.hidden = false;
@@ -251,9 +256,14 @@ slideJump.addEventListener("keydown", event => {
       return;
     }
     jumpToSlide(number - 1);
+    // Leave focus on the page, so the next Space or clicker press moves on.
+    // Firefox keeps focus on an input as it hides, so let it go first.
+    slideJump.blur();
+    closeSlideJump();
+    return;
   }
   closeSlideJump();
-  currentSlide.focus();
+  if (jumpFromKeyboard) currentSlide.focus();
 });
 
 function step(move) {
@@ -348,8 +358,19 @@ document.addEventListener("fullscreenchange", () => {
 
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (document.querySelector(".file-menu")?.matches(":popover-open")
-      || (event.key === " " && (event.target === currentSlide || event.target.closest?.(".file-menu-trigger")))) return;
+  const fileMenu = document.querySelector(".file-menu:popover-open");
+  if (fileMenu) {
+    // The menu keeps the keys that work it. Anything else, a clicker
+    // included, closes it and does what it would have done anyway.
+    if (["Escape", "Tab", "Enter", " ", "Shift"].includes(event.key)) return;
+    fileMenu.hidePopover();
+    if (document.activeElement?.closest(".deck-bar")) document.activeElement.blur();
+  }
+  // Space works the slide-number and file buttons only for someone tabbing
+  // through the bar; after a mouse click it still advances, as on every other
+  // button there.
+  if (event.key === " " && event.target.matches?.(":focus-visible")
+      && (event.target === currentSlide || event.target.closest(".file-menu-trigger"))) return;
   const move = moveFor(event);
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   // A video takes play, pause and skipping; blanking and the guide work as

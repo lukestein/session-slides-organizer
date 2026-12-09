@@ -80,20 +80,12 @@ try {
   ]);
   await organizer.locator('#audience-open').waitFor({ state: 'visible' });
   const pdfRow = organizer.locator('#slides .slide').nth(1);
-  const fileButton = pdfRow.getByRole('button', { name: 'Original file' });
-  await fileButton.focus();
-  await organizer.keyboard.press('Space');
-  const rowMenu = pdfRow.locator('.file-menu');
-  await rowMenu.waitFor({ state: 'visible' });
-  assert.match(await rowMenu.getByRole('link', { name: 'Open in PDF viewer' }).getAttribute('href'), /^blob:/);
-  await organizer.keyboard.press('Escape');
-  await rowMenu.waitFor({ state: 'hidden' });
-  await fileButton.click();
+  // The list's download icon downloads at once, on PDF rows as on any other.
+  assert.equal(await pdfRow.locator('.file-menu, .file-menu-trigger').count(), 0);
   const rowDownload = organizer.waitForEvent('download');
-  await rowMenu.getByRole('link', { name: 'Download Second.pdf' }).click();
+  await pdfRow.getByRole('link', { name: 'Download Second.pdf' }).click();
   assert.equal((await rowDownload).suggestedFilename(), '2. Second.pdf');
-  await rowMenu.waitFor({ state: 'hidden' });
-  console.log('PASS organizer PDF file menu, keyboard dismissal and numbered download');
+  console.log('PASS organizer PDF row downloads directly with its numbered name');
   const popup = organizer.waitForEvent('popup');
   await organizer.locator('#audience-open').click();
   const audience = await popup;
@@ -229,9 +221,16 @@ try {
   assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
   await clickSlide(second);
   await count(second, '2 / 3');
+  // A clicker press with the menu open closes it and still moves the talk.
+  await second.getByRole('button', { name: 'Original file' }).click();
+  await presenterMenu.waitFor({ state: 'visible' });
+  await second.keyboard.press('PageDown');
+  await presenterMenu.waitFor({ state: 'hidden' });
+  await count(second, '3 / 3');
+  assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
   await second.keyboard.press('Home');
   await count(second, '1 / 3');
-  console.log('PASS presenter PDF file menu, numbered download and click-to-dismiss without advancing');
+  console.log('PASS presenter PDF file menu, numbered download, click-to-dismiss without advancing, clicker through open menu');
   await live(second);
   await wait(audience, () => document.querySelector('.audience-stage canvas'));
   await audience.locator('.annotationLayer a').first().waitFor({ state: 'visible' });
@@ -247,15 +246,20 @@ try {
   assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
   await slideJump.press('Escape');
   await slideJump.waitFor({ state: 'hidden' });
-  await currentSlide.press('Space');
-  await slideJump.fill('3');
+  await currentSlide.press('Enter');
+  await slideJump.fill('2');
   await slideJump.press('Enter');
-  await count(second, '3 / 3');
+  await count(second, '2 / 3');
   await slideJump.waitFor({ state: 'hidden' });
+  // After a jump the bar lets go of focus, so Space (or a clicker) moves on.
+  assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
+  await second.keyboard.press('Space');
+  await count(second, '3 / 3');
+  assert.ok(!await slideJump.isVisible());
   await audience.locator('.annotationLayer a').first().waitFor({ state: 'hidden' });
   await audience.keyboard.press('Home');
   await count(second, '1 / 3');
-  console.log('PASS slide number entry, validation, cancellation and synchronized jump');
+  console.log('PASS slide number entry, validation, cancellation, Space after jump and synchronized jump');
   // PDF fits must follow actual stage bounds after leaving full screen.
   const fits = async page => {
     await wait(page, () => {

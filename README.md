@@ -83,7 +83,7 @@ Both windows work: the keys, a clicker, a click on a thumbnail, and a link insid
 - Positions are padded with zeros when there are enough talks to need it, so sorting by filename keeps the order.
 - A `session.md` goes in alongside the files, listing the running order in plain Markdown, so a printed or emailed ZIP still makes sense to a human.
 
-You can also download any single presentation from its row, with the same numbered name. For PDFs, find **Download** under **Original file**, or **Saved PDF** for a copy from Google Slides.
+You can also download any single presentation from its row, with the same numbered name.
 
 ### 5. Pick the session up again
 
@@ -101,7 +101,7 @@ A link row stands in the running order like any other talk, with a web icon wher
 Google Slides links do more, for presentations shared with **Anyone with the link**:
 
 - **A preview and the presentation's name** arrive as soon as the link is added. Google does not say how many slides there are until the whole PDF is fetched, so the count waits for **Save PDF**. If the preview cannot be loaded (a private presentation, or no network yet), the web icon stays, and clicking it tries again.
-- **Save PDF** fetches a PDF copy from Google into the list. The row becomes an ordinary PDF row, so it presents in the organizer's own presenter, works offline, and goes in the session ZIP. A small **Google Slides ↗** link beside the filename still opens the live presentation. In that row, **Present** and both **Saved PDF** menu actions carry a dagger (†) pointing at what the PDF leaves out: each slide appears in its finished state, without animations or transitions, and video and audio don't play.
+- **Save PDF** fetches a PDF copy from Google into the list. The row becomes an ordinary PDF row, so it presents in the organizer's own presenter, works offline, and goes in the session ZIP. A small **Google Slides ↗** link beside the filename still opens the live presentation. In that row, **Present** carries a dagger (†) pointing at what the PDF leaves out: each slide appears in its finished state, without animations or transitions, and video and audio don't play.
 
 Both ask Google anonymously, without your Google sign-in, which is why a private presentation is refused. When **Save PDF** is refused, the organizer offers a **Download the PDF from Google** link, which downloads it in your own browser, signed in. Drop the downloaded file into the list.
 
@@ -147,9 +147,9 @@ If you import a session ZIP with a saved copy for a link-only row, the row keeps
 | Link straight to a PDF or PowerPoint file | As a PDF or PowerPoint, when the site allows the download | Here, as a PDF or PowerPoint | The file and its source link, when downloaded. Otherwise a line in `session.md` |
 | Link to anything else | No | On its own site | A line in `session.md` |
 
-- **Keynote files cannot be shown in the browser.** Apple keeps the slides in a format with no public specification, and no browser-side reader for it exists. A Keynote row still has its preview, a download icon, and a place in the ZIP. To present one from the browser, use **File → Export To** in Keynote and choose PDF or PowerPoint. Some `.key` files are folders rather than single files, and those cannot be added to the list at all.
+- **Keynote files cannot be shown in the browser.** Apple keeps the slides in a format with no public specification, and no browser-side reader for it exists. A Keynote row still has its preview, a **Download** button, and a place in the ZIP. To present one from the browser, use **File → Export To** in Keynote and choose PDF or PowerPoint. Some `.key` files are folders rather than single files, and those cannot be added to the list at all.
 - **PowerPoint slides are close to, but not exactly, what PowerPoint shows.** Text can wrap differently, and presentations that use fonts the room computer does not have will substitute others, as they would in PowerPoint itself. PowerPoint rows carry an asterisk as a reminder. For a talk where every detail matters, use the download icon and present from PowerPoint.
-- **PDFs in the presenter give up the browser's own viewer around the page,** meaning its toolbar, printing, and find across the whole document. Choose **Open in PDF viewer** under **Original file** (or **Saved PDF**) in the presenter or the list for those features.
+- **PDFs in the presenter give up the browser's own viewer around the page,** meaning its toolbar, printing, and find across the whole document. Choose **Open in PDF viewer** under **Original file** (or **Saved PDF**) in the presenter's bar for those features.
 - **Full screen** uses the browser's own full-screen mode. If a browser refuses it, the button names that browser's own shortcut, and the presenter fills its tab either way.
 
 ## License and credits

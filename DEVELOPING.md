@@ -174,8 +174,10 @@ thumbnail strip, the same blanking. Parsing and rendering happen on this compute
 uploaded. PowerPoint rows carry an asterisk pointing at the rendering caveat; PDFs do not need
 one, since PDF.js is the engine Firefox ships.
 
-Both views offer **Download** with the same numbered filename. For PDFs, **Original file**
-(or **Saved PDF** for a Google Slides export) contains **Download** and **Open in PDF viewer**.
+Both views offer **Download** with the same numbered filename: an icon in the list, which
+downloads at once, and in the presenter's bar. For PDFs the presenter puts it in a menu,
+**Original file** (or **Saved PDF** for a Google Slides export), beside **Open in PDF viewer**.
+The list keeps one action per button, so its download icon means the same on every row.
 
 ### Presenter behaviour
 
@@ -278,7 +280,7 @@ What does not:
   added to the list at all.
 - A PDF in the presenter gives up what the browser's own viewer offers around the page: its
   toolbar, printing, and find across the whole document — the browser's own find reaches only the
-  page on screen. Choose **Open in PDF viewer** in the file menu for those features.
+  page on screen. Choose **Open in PDF viewer** in the presenter's file menu for those features.
 - Fidelity is close but not exact. Autofit text can wrap differently from PowerPoint, and
   picture placeholders may pick up a border PowerPoint does not draw. Decks that rely on fonts
   the room computer lacks will substitute, as they would in PowerPoint.

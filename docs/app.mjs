@@ -3,7 +3,6 @@ import { buildSessionZip, sessionZipSize } from "./session-zip.mjs";
 import { readLooseSession, readSessionZip } from "./session-import.mjs";
 import { isManifestName, parseManifest } from "./session-manifest.mjs";
 import { canPresent, needsCaveat, presentUrl, videoUrl } from "./deck-viewer.mjs";
-import { addPdfFileMenu } from "./file-menu.mjs";
 import { openAudienceWindow, openChannel, trackAudiences } from "./audience-channel.mjs";
 import { findDuplicate, fingerprint } from "./file-identity.mjs";
 import { clearSession, loadSession, saveSession } from "./session-store.mjs";
@@ -741,6 +740,8 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       }));
       openPdf.setAttribute("aria-label",
         `Present: ${file.name}. Saved from Google Slides, without animations, video or audio.`);
+      download.setAttribute("aria-label",
+        `Download ${file.name}. Saved from Google Slides, without animations, video or audio.`);
     }
     if (link) {
       // Where the file came from, for presenting from the live deck instead,
@@ -757,13 +758,6 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       refresh.addEventListener("click", () => refreshFromSource(slide, refresh));
       slide.refresh = refresh;
     }
-    if (extension === "pdf") {
-      addPdfFileMenu(download, url, "button", {
-        label: link?.googleId ? "Saved PDF" : "Original file",
-        iconOnly: true,
-        googleFootnote: Boolean(link?.googleId),
-      });
-    }
   } else {
     makeLinkControls(slide, { thumbnail, openPdf, download, getPdf });
   }
@@ -778,6 +772,9 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
     openPdf.setAttribute("aria-label",
       `Present: ${file.name}. May not match PowerPoint exactly.`);
   }
+  // Nothing here can present a Keynote file, so its download is the row's main
+  // action and says so in words, where Present would be.
+  if (file && !presentable) download.classList.add("only-action");
   // Every format goes to the presenter: PDFs for the slide picker and blanking,
   // decks because a blob URL would only download them again. updateDownload()
   // fills in the href, since it depends on the position.
@@ -825,7 +822,7 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
   remove.addEventListener("click", () => removeSlide(slide));
   row.addEventListener("pointerdown", event => {
     if (drag || slides.length < 2 || !event.isPrimary || event.button !== 0) return;
-    if (event.target.closest("input, a, button:not(.order), .file-menu")) return;
+    if (event.target.closest("input, a, button:not(.order)")) return;
     if (event.pointerType !== "mouse" && !handle.contains(event.target)) return;
     drag = {
       slide,
