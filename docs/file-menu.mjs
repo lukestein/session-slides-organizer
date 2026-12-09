@@ -1,6 +1,6 @@
 // PDFs have two distinct file actions. Keep the existing download link so its
 // filename can still follow the title and position in the organizer.
-export function addPdfFileMenu(download, url, buttonClass, label = "Original file") {
+export function addPdfFileMenu(download, url, buttonClass, { label = "Original file", iconOnly = false } = {}) {
   const menu = document.createElement("div");
   if (typeof menu.showPopover !== "function") return;
   menu.popover = "auto";
@@ -12,7 +12,12 @@ export function addPdfFileMenu(download, url, buttonClass, label = "Original fil
   trigger.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4"/></svg>
     <span></span>
     <svg class="file-menu-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
-  trigger.querySelector("span").textContent = label;
+  const text = trigger.querySelector("span");
+  text.textContent = label;
+  if (iconOnly) {
+    text.className = "sr-only";
+    trigger.title = label;
+  }
   trigger.popoverTargetElement = menu;
 
   const open = document.createElement("a");

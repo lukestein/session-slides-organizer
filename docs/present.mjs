@@ -215,6 +215,23 @@ function step(move) {
 document.querySelector("#deck-prev").addEventListener("click", step(() => deck?.prev()));
 document.querySelector("#deck-next").addEventListener("click", step(() => deck?.next()));
 
+// A popover can light-dismiss at pointerup, before the slide receives click.
+// Remember whether the gesture started with the menu open.
+let dismissFileMenuOnClick = false;
+document.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  dismissFileMenuOnClick = stage.contains(event.target)
+    && Boolean(document.querySelector(".file-menu")?.matches(":popover-open"));
+}, { capture: true });
+document.addEventListener("click", event => {
+  if (!dismissFileMenuOnClick || event.detail === 0) return;
+  dismissFileMenuOnClick = false;
+  if (!stage.contains(event.target)) return;
+  document.querySelector(".file-menu:popover-open")?.hidePopover();
+  event.preventDefault();
+  event.stopPropagation();
+}, { capture: true });
+
 // Click the current slide to advance, or its leftmost eighth to go back.
 // Shared with the audience window so links, media and letterboxing behave
 // the same in both. The next-slide preview and page controls keep their clicks.
@@ -708,8 +725,9 @@ async function start() {
   downloadLink.download = filename || "presentation";
   downloadLink.hidden = false;
   if (extension === "pdf") {
-    addPdfFileMenu(downloadLink, ours, "deck-button deck-file-action",
-      parameters.has("saved-pdf") ? "Saved PDF" : "Original file");
+    addPdfFileMenu(downloadLink, ours, "deck-button deck-file-action", {
+      label: parameters.has("saved-pdf") ? "Saved PDF" : "Original file",
+    });
   }
 
   try {

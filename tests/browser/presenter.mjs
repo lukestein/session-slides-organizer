@@ -65,7 +65,7 @@ const clickSlide = async (page, fraction = .5) => {
 };
 const openTalk = async (organizer, row) => {
   const popup = organizer.waitForEvent('popup');
-  await organizer.locator('#slides .slide').nth(row).getByRole('link', { name: /Present in browser/ }).click();
+  await organizer.locator('#slides .slide').nth(row).getByRole('link', { name: /^Present:/ }).click();
   const page = await popup;
   await count(page, row === 0 ? '1 / 60' : '1 / 3');
   return page;
@@ -222,7 +222,16 @@ try {
   assert.equal((await presenterDownload).suggestedFilename(), '2. Second.pdf');
   await presenterMenu.waitFor({ state: 'hidden' });
   await count(second, '1 / 3');
-  console.log('PASS presenter PDF file menu and numbered download');
+  await second.getByRole('button', { name: 'Original file' }).click();
+  await presenterMenu.waitFor({ state: 'visible' });
+  await clickSlide(second);
+  await presenterMenu.waitFor({ state: 'hidden' });
+  assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
+  await clickSlide(second);
+  await count(second, '2 / 3');
+  await second.keyboard.press('Home');
+  await count(second, '1 / 3');
+  console.log('PASS presenter PDF file menu, numbered download and click-to-dismiss without advancing');
   await live(second);
   await wait(audience, () => document.querySelector('.audience-stage canvas'));
   // PDF fits must follow actual stage bounds after leaving full screen.
@@ -320,8 +329,11 @@ try {
   await wait(first, () => document.querySelector('#deck-help').hidden);
   await first.locator('#deck-fullscreen').click();
   if (await first.evaluate(() => Boolean(document.fullscreenElement))) {
+    assert.ok(await first.locator('#deck-fullscreen .contract-icon').isVisible());
+    assert.ok(!await first.locator('#deck-fullscreen .expand-icon').isVisible());
     await first.locator('#deck-fullscreen').click();
     await wait(first, () => !document.fullscreenElement);
+    assert.ok(await first.locator('#deck-fullscreen .expand-icon').isVisible());
   }
   console.log('PASS organizer close, audience close detection and single-screen controls');
 

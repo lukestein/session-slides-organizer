@@ -128,9 +128,9 @@ One beat per block in `demo.mjs`, runnable alone with `--beats=`:
 | `link` | a Google Slides address pasted into the field under the drop zone, then **Add link**. The preview and the deck's own name arrive from Google; the wait for them is cut |
 | `reorder` | the PowerPoint is dragged from third to second, so the list reads paper, discussion, paper, discussion |
 | `rename` | one click into the first title, then **Tab** along the row — the app moves focus and selects the next title itself — retitling all five talks to Paper A / Discussion A / Paper B / Discussion B / Closing talk, original filenames still visible underneath |
-| `pdf` | **Open in browser** on a PDF. The **?** shortcut card over the cover slide, then **G** and a click straight to slide 5, its link out to the regression table on 15 and the link back. The pointer is parked against the right edge and hidden while slides are up — visible only for the clicks |
+| `pdf` | **Present** on a PDF. The **?** shortcut card over the cover slide, then **G** and a click straight to slide 5, its link out to the regression table on 15 and the link back. The pointer is parked against the right edge and hidden while slides are up — visible only for the clicks |
 | `pptx` | open PowerPoint and **Presenter view**, advance with the keyboard, blank/resume with **B**, reset and hide the timer, then close the talk and open a PDF from the queue into the same audience window, all while split |
-| `getpdf` | **Get PDF** on the Google row, which becomes an ordinary PDF row with its † and a link back to Google Slides; the download is cut |
+| `getpdf` | **Save PDF** on the Google row, which becomes an ordinary PDF row with its † and a link back to Google Slides; the download is cut |
 | `zip` | the session ZIP renamed to "Corporate finance 11am" and downloaded |
 | `import` | a fresh, empty organizer in a new tab, and that ZIP drifting back in from off-frame: order, titles and session name return |
 

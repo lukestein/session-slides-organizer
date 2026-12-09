@@ -291,7 +291,7 @@ export async function fetchGooglePdf(id) {
  * The first slide as an image Blob, and the deck's name, which comes with it.
  * Returns { image, name }; name is "" when Google gave none. There is no slide
  * count to be had this cheaply: only the PDF says reliably, and that is what
- * Get PDF is for.
+ * Save PDF is for.
  */
 export async function fetchGooglePreview(id) {
   const response = await fetchFromGoogle(id, "png");

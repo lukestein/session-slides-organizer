@@ -168,7 +168,7 @@ Update the version numbers in this file and review the vendor diff. Keep PDF.js 
 
 ## Presenting in the browser
 
-**Present in browser** opens the file in a new tab, so it can go to the projector while the list
+**Present** opens the file in a new tab, so it can go to the projector while the list
 stays on the laptop. PDFs and PowerPoint decks share one presenter: the same keys, the same
 thumbnail strip, the same blanking. Parsing and rendering happen on this computer and nothing is
 uploaded. PowerPoint rows carry an asterisk pointing at the rendering caveat; PDFs do not need
@@ -439,7 +439,7 @@ a crash or a closed tab on the room computer does not lose it. Nothing leaves th
 - **What is stored.** One small record holds the ZIP name and, for each row in order, an id, its
   link, and its title if someone chose one. Each file is stored once, under its row's id, in a
   separate store. Typing a title or dragging a row rewrites only the record; a file is written
-  when its row appears and deleted when its row goes. A file fetched again (Refresh, Get PDF)
+  when its row appears and deleted when its row goes. A file fetched again (Refresh, Save PDF)
   gets a new row, and so a new id.
 - **When.** `updateList()`, title edits and the ZIP name schedule a save 400 ms later. Hiding the
   tab saves at once.
@@ -670,7 +670,7 @@ button is clicked, so an ordinary visit downloads none of its 5 MB. After a new 
   disabled state for when that tab has gone.
 - [x] Link rows for decks that live at a URL: Google Slides, PowerPoint for the web, Canva and
   the rest. See **Online presentations** in the README. Google Slides presentations can also be fetched as a PDF.
-- [ ] Try **Get PDF** on the classroom network, and on a deck shared only within a school's
+- [ ] Try **Save PDF** on the classroom network, and on a deck shared only within a school's
   Google domain rather than with anyone who has the link, to see how the refusal reads.
 - [x] Keep the list across a refresh or a closed tab. See **Saving the list in the browser** above.
 - [x] Open offline once visited. See **Working offline** above.

@@ -348,7 +348,7 @@ function queuePreview(slide, extension) {
 }
 
 // A link row opens on its own site and has nothing to download. For Google
-// Slides, the empty thumbnail offers a preview and Get PDF takes the place of
+// Slides, the empty thumbnail offers a preview and Save PDF takes the place of
 // Download; both ask Google, so neither happens until someone clicks.
 function makeLinkControls(slide, { thumbnail, openPdf, download, getPdf }) {
   const { link } = slide;
@@ -395,7 +395,7 @@ function makeLinkControls(slide, { thumbnail, openPdf, download, getPdf }) {
   loadGooglePreview(slide, retry);
 
   getPdf.hidden = false;
-  getPdf.setAttribute("aria-label", `Get a PDF of ${link.display} from Google`);
+  getPdf.setAttribute("aria-label", `Save PDF of ${link.display} from Google`);
   getPdf.addEventListener("click", () => importGooglePdf(slide, getPdf));
 }
 
@@ -515,14 +515,14 @@ function showProblem(content) {
 
 async function importGooglePdf(slide, button) {
   button.disabled = true;
-  button.textContent = "Getting…";
+  button.textContent = "Saving…";
   announce(`Getting a PDF of ${slide.friendlyName} from Google.`);
   let file;
   try {
     file = await fetchGooglePdf(slide.link.googleId);
   } catch {
     button.disabled = false;
-    button.textContent = "Get PDF";
+    button.textContent = "Save PDF";
     if (slide.row.isConnected) showProblem(googleRefusal(slide, "a PDF"));
     return;
   }
@@ -731,17 +731,16 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
   remove.title = file ? "Remove file" : "Remove link";
 
   if (file) {
-    openPdf.setAttribute("aria-label", `Present in browser: ${file.name}`);
+    openPdf.setAttribute("aria-label", `Present: ${file.name}`);
     download.setAttribute("aria-label", `Download ${file.name}`);
+    download.title = "Download file";
     if (link?.googleId) {
       // The dagger points at the note on what a PDF from Google leaves out.
-      for (const button of [openPdf, download]) {
-        button.append(Object.assign(document.createElement("b"), {
-          textContent: "†", ariaHidden: "true",
-        }));
-      }
+      openPdf.append(Object.assign(document.createElement("b"), {
+        textContent: "†", ariaHidden: "true",
+      }));
       openPdf.setAttribute("aria-label",
-        `Present in browser: ${file.name}. Saved from Google Slides, without animations, video or audio.`);
+        `Present: ${file.name}. Saved from Google Slides, without animations, video or audio.`);
       download.setAttribute("aria-label",
         `Download ${file.name}. Saved from Google Slides, without animations, video or audio.`);
     }
@@ -761,7 +760,10 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
       slide.refresh = refresh;
     }
     if (extension === "pdf") {
-      addPdfFileMenu(download, url, "button", link?.googleId ? "Saved PDF" : "Original file");
+      addPdfFileMenu(download, url, "button", {
+        label: link?.googleId ? "Saved PDF" : "Original file",
+        iconOnly: true,
+      });
     }
   } else {
     makeLinkControls(slide, { thumbnail, openPdf, download, getPdf });
@@ -771,11 +773,11 @@ function makeRow({ file = null, extension = "", link = null, presetTitle = "", i
   openPdf.hidden = !presentable && !link;
   if (needsCaveat(extension)) {
     // The asterisk points at the rendering caveat below the list.
-    openPdf.append(Object.assign(document.createElement("b"), {
-      textContent: "*", ariaHidden: "true",
+    openPdf.append(Object.assign(document.createElement("sup"), {
+      className: "deck-caveat-mark", textContent: "*", ariaHidden: "true",
     }));
     openPdf.setAttribute("aria-label",
-      `Present in browser: ${file.name}. May not match PowerPoint exactly.`);
+      `Present: ${file.name}. May not match PowerPoint exactly.`);
   }
   // Every format goes to the presenter: PDFs for the slide picker and blanking,
   // decks because a blob URL would only download them again. updateDownload()
@@ -1274,7 +1276,7 @@ window.addEventListener("pageshow", event => {
 // than a mirror of this one: a window to move there, after which every talk
 // opened from the list starts in presenter view on this screen and shows on
 // that one. See audience-channel.mjs. Nothing here changes what a row's
-// Present in browser link does; the presenter tab looks for the screen itself.
+// Present link does; the presenter tab looks for the screen itself.
 const audienceTools = document.querySelector("#audience-tools");
 const audienceOpen = document.querySelector("#audience-open");
 const audienceState = document.querySelector("#audience-state");

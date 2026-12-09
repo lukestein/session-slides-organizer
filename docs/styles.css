@@ -165,8 +165,8 @@ main {
   --trash-width: 2.5rem;
   --row-gap: .8rem;
   --row-padding: .75rem;
-  --action-width: 17rem;
-  --secondary-action-width: 7.6rem;
+  --action-width: 12.5rem;
+  --secondary-action-width: 5.2rem;
   padding-top: 1.35rem;
 }
 .drop-zone, .slide, .zip-row {
@@ -185,7 +185,9 @@ h1, h2, p { margin: 0; }
   line-height: 1.5;
 }
 .caveat b { font-weight: 700; }
-.open-pdf b, .download b { font-weight: 700; margin-left: .1em; }
+.open-pdf b { font-weight: 700; margin-left: .1em; }
+.deck-caveat-mark { font: 550 .9rem/0 system-ui, sans-serif; }
+.open-pdf .deck-caveat-mark { margin-left: .12em; transform: translateY(-.22em); }
 footer { padding-block: 1.35rem 2rem; color: var(--muted); font-size: .8rem; }
 footer a { color: var(--accent); text-underline-offset: .15em; }
 /* GitHub's mark is a solid glyph, so it is kept a little under cap height and
@@ -560,13 +562,15 @@ main kbd {
   color: var(--muted);
   padding-inline: .25rem;
 }
+.actions > :is(a.download, .file-menu-trigger) { font-size: 1rem; }
+.actions > .download .download-label, .file-menu .download-icon { display: none; }
 .file-menu-trigger, .deck-icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .35em;
 }
-:is(.file-menu-trigger, .deck-icon-button) svg {
+:is(.file-menu-trigger, .deck-icon-button) svg, .download-icon {
   flex: none;
   width: 1.1em;
   height: 1.1em;
@@ -576,6 +580,8 @@ main kbd {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.deck-bar .contract-icon, :fullscreen .deck-bar .expand-icon { display: none; }
+:fullscreen .deck-bar .contract-icon { display: block; }
 .file-menu-trigger svg.file-menu-chevron { width: .8em; }
 .file-menu {
   --file-menu-width: 11rem;
@@ -679,10 +685,11 @@ main kbd {
 }
 @media (max-width: 440px) {
   .shell { width: calc(100% - 1.5rem); }
-  main { --order-width: 2.7rem; --preview-width: 3.2rem; --row-gap: .45rem; --row-padding: .55rem; --trash-width: 2rem; --secondary-action-width: 6.25rem; }
+  main { --order-width: 2.7rem; --preview-width: 3.2rem; --row-gap: .45rem; --row-padding: .55rem; --trash-width: 2rem; }
   .position { font-size: 1.08rem; }
   .order { padding-inline: .2rem; gap: .18rem; }
   .actions > .button { padding-inline: .3rem; font-size: .75rem; }
+  .actions > :is(a.download, .file-menu-trigger) { font-size: 1rem; }
   .how-it-works { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .how-it-works li { position: relative; padding-left: 2.4rem; }
   .how-it-works li::before { position: absolute; left: 0; top: 0; }
