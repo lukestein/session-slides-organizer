@@ -232,6 +232,38 @@ try {
     await count(second, '2 / 3');
     assert.ok(!await second.evaluate(() => Boolean(document.activeElement?.closest('.deck-bar'))));
   }
+  // Opened from the keyboard, Escape closes the menu without moving the talk,
+  // and the second Space both closes it and advances, as a clicker's would.
+  await second.keyboard.press('Home');
+  await count(second, '1 / 3');
+  const fileButton = second.getByRole('button', { name: 'Original file' });
+  // Reach it with Tab, as a keyboard user would; a scripted focus after a mouse
+  // click is not keyboard focus to every browser. Safari on macOS tabs only
+  // to links and fields by default, so there the check is skipped.
+  const tabToFileButton = async () => {
+    if (await fileButton.evaluate(el => el === document.activeElement && el.matches(':focus-visible'))) return true;
+    await second.evaluate(() => document.activeElement?.blur());
+    for (let i = 0; i < 12 && !await fileButton.evaluate(el => el === document.activeElement); i++) {
+      await second.keyboard.press('Tab');
+    }
+    return fileButton.evaluate(el => el === document.activeElement && el.matches(':focus-visible'));
+  };
+  if (await tabToFileButton()) {
+    await second.keyboard.press('Space');
+    await presenterMenu.waitFor({ state: 'visible' });
+    await second.keyboard.press('Escape');
+    await presenterMenu.waitFor({ state: 'hidden' });
+    assert.equal(await second.locator('#deck-count').textContent(), '1 / 3');
+    assert.ok(await tabToFileButton());
+    await second.keyboard.press('Space');
+    await presenterMenu.waitFor({ state: 'visible' });
+    await second.keyboard.press('Space');
+    await presenterMenu.waitFor({ state: 'hidden' });
+    await count(second, '2 / 3');
+    console.log('PASS keyboard-opened file menu: Escape stays, Space closes and advances');
+  } else {
+    console.log('INFO Tab does not reach buttons in this browser; skipping keyboard-opened file menu check');
+  }
   await second.keyboard.press('Home');
   await count(second, '1 / 3');
   console.log('PASS presenter PDF file menu, numbered download, click-to-dismiss without advancing, clicker through open menu');
