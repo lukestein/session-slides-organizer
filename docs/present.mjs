@@ -10,7 +10,7 @@
 // foot, while an audience screen (audience.mjs) in another window shows the
 // slide to the room. Without one, nothing changes.
 import { holdUntilClosed, newId, openAudienceWindow, openChannel, trackAudiences } from "./audience-channel.mjs";
-import { extensionOf, makeMove, mimeTypes, moveFor, moveForClick, openDeck } from "./deck-open.mjs";
+import { extensionOf, fullScreenFor, makeMove, mimeTypes, moveFor, moveForClick, openDeck } from "./deck-open.mjs";
 import { openVideoPlayer, openVideoRemote, videoKey } from "./deck-video.mjs";
 import { addPdfFileMenu } from "./file-menu.mjs";
 
@@ -357,6 +357,12 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 document.addEventListener("keydown", event => {
+  const fullScreen = fullScreenFor(event);
+  if (fullScreen) {
+    event.preventDefault();
+    if (!event.repeat && (fullScreen === "toggle" || !document.fullscreenElement)) fullscreen.click();
+    return;
+  }
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   const fileMenu = document.querySelector(".file-menu");
   if (fileMenu?.matches(":popover-open")) {
