@@ -71,6 +71,52 @@ const openTalk = async (organizer, row) => {
   return page;
 };
 
+// Exercise the real listeners, even when a headless popup refuses fullscreen.
+const fullScreenShortcuts = async page => {
+  await page.waitForLoadState('load');
+  const result = await page.evaluate(async () => {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    const original = document.documentElement.requestFullscreen;
+    let requests = 0;
+    document.documentElement.requestFullscreen = () => {
+      requests++;
+      return Promise.reject(new Error('Test refusal'));
+    };
+    const before = document.querySelector('#deck-count')?.textContent;
+    const blankBefore = document.querySelector('#deck-blank').dataset.colour;
+    const send = (options, target = document) => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const aliases = [
+      { key: 'f' }, { key: 'l', ctrlKey: true }, { key: 'l', metaKey: true },
+      { key: 'F5' }, { key: 'F5', shiftKey: true },
+      { key: 'Enter', metaKey: true }, { key: 'Enter', metaKey: true, shiftKey: true },
+      { key: 'p', metaKey: true, altKey: true },
+    ];
+    try {
+      const handled = aliases.map(options => send(options));
+      const aliasRequests = requests;
+      send({ key: 'f', repeat: true });
+      const input = document.createElement('input');
+      document.body.append(input);
+      const typingHandled = send({ key: 'l', ctrlKey: true }, input);
+      input.remove();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      return { handled, aliasRequests, requests, typingHandled,
+        positionUnchanged: before === document.querySelector('#deck-count')?.textContent,
+        blankUnchanged: blankBefore === document.querySelector('#deck-blank').dataset.colour };
+    } finally {
+      document.documentElement.requestFullscreen = original;
+    }
+  });
+  assert.deepEqual(result, {
+    handled: Array(8).fill(true), aliasRequests: 8, requests: 8,
+    typingHandled: false, positionUnchanged: true, blankUnchanged: true,
+  });
+};
+
 try {
   const organizer = await context.newPage();
   await organizer.goto(base);
@@ -90,11 +136,15 @@ try {
   await organizer.locator('#audience-open').click();
   const audience = await popup;
   await wait(audience, () => document.body.classList.contains('idle'));
+  await fullScreenShortcuts(audience);
   const first = await openTalk(organizer, 0);
   await live(first);
   await wait(audience, () => document.querySelector('.audience-stage svg'));
   await wait(first, () => document.querySelector('#deck-builds').textContent === '3 more clicks on this slide');
   await buildsAt(audience, 0);
+  await fullScreenShortcuts(first);
+  await fullScreenShortcuts(audience);
+  console.log('PASS fullscreen aliases in presenter, active audience and waiting audience; editable and repeat guards');
   await screenshot(first, 'presenter');
   console.log('PASS organizer → audience → animated PowerPoint with notes');
 
@@ -387,13 +437,16 @@ try {
   await wait(first, () => !document.querySelector('#deck-picker').classList.contains('open'));
   await first.keyboard.press('?');
   await wait(first, () => !document.querySelector('#deck-help').hidden);
+  await screenshot(first, 'shortcut-guide');
   await first.keyboard.press('Escape');
   await wait(first, () => document.querySelector('#deck-help').hidden);
-  await first.locator('#deck-fullscreen').click();
+  await first.keyboard.press('Control+l');
   if (await first.evaluate(() => Boolean(document.fullscreenElement))) {
     assert.ok(await first.locator('#deck-fullscreen .contract-icon').isVisible());
     assert.ok(!await first.locator('#deck-fullscreen .expand-icon').isVisible());
-    await first.locator('#deck-fullscreen').click();
+    await first.keyboard.press('F5');
+    await wait(first, () => document.fullscreenElement);
+    await first.keyboard.press('f');
     await wait(first, () => !document.fullscreenElement);
     assert.ok(await first.locator('#deck-fullscreen .expand-icon').isVisible());
   }

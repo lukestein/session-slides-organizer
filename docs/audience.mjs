@@ -4,7 +4,7 @@
 // and a clicker pointed at this window moves the presenter view along with it.
 // See audience-channel.mjs for the messages.
 import { holdUntilClosed, newId, openChannel, whenClosed } from "./audience-channel.mjs";
-import { extensionOf, makeMove, moveFor, moveForClick, openDeck } from "./deck-open.mjs";
+import { extensionOf, fullScreenFor, makeMove, moveFor, moveForClick, openDeck } from "./deck-open.mjs";
 import { openVideoPlayer, videoKey } from "./deck-video.mjs";
 
 const blank = document.querySelector("#deck-blank");
@@ -247,6 +247,12 @@ function resume() {
 }
 
 document.addEventListener("keydown", event => {
+  const fullScreen = fullScreenFor(event);
+  if (fullScreen) {
+    event.preventDefault();
+    if (!event.repeat && (fullScreen === "toggle" || !document.fullscreenElement)) goFullScreen(false);
+    return;
+  }
   const move = moveFor(event);
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (deck?.video && !blank.dataset.colour && videoKey(event, deck)) return;
@@ -260,9 +266,6 @@ document.addEventListener("keydown", event => {
     const colour = key === "b" ? "black" : "white";
     setBlank(blank.dataset.colour === colour ? "" : colour);
     changed();
-  } else if (key === "f" && !event.metaKey && !event.ctrlKey && !event.altKey) {
-    event.preventDefault();
-    goFullScreen(false);
   }
 });
 

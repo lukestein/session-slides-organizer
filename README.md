@@ -57,12 +57,17 @@ Press **?** at any time for the shortcut guide.
 | Home / End | First / last slide |
 | **B** / **W** | Blank the screen black or white, as in PowerPoint |
 | **G** | Show all slides as thumbnails along the bottom; click one to jump |
+| **F**, **Ctrl+L** / **⌘L** | Toggle full screen, in either window |
+| **F5** / **Shift+F5** | Enter full screen at the current slide (PowerPoint muscle memory) |
+| **⌘Return** / **⌘Shift+Return**, **⌘⌥P** | Enter full screen at the current slide (Mac PowerPoint / Keynote muscle memory) |
 | **?** or **/** | Show the keyboard guide |
 | **Esc** | Close the guide or the slide picker |
 
 Presentation clickers work too, since both the arrow keys and the Page keys move. Click the current slide to advance to its next build or slide; click its leftmost eighth to go back. This works in single-screen mode, presenter view and the audience window. Links keep their own clicks, including internal jumps and links at the very edge of a slide. The **All slides** and **Full screen** buttons in the top bar do the same as **G** and the browser's own full screen. In full screen the bar hides until the pointer reaches the top.
 
 Coming back from a blank screen returns to the slide that was up, so a key pressed to wake the screen does not cost a slide.
+
+Full-screen shortcuts work in the presenter tab and the audience window, including its waiting screen. They leave the current slide, builds and blanking unchanged, and do not take over while typing in a field. In the viewer, **Ctrl+L** / **⌘L** means full screen rather than the address bar when the browser lets the page handle it. Browser and operating-system shortcuts can take priority; **F11** (Windows/Linux) and **Control+Command+F** (Mac) remain browser-managed alternatives, and the **Full screen** button is always available. When a video's embedded player has keyboard focus, its own shortcuts apply until you click back into the page.
 
 The presentation is read into memory before it is shown, so closing the organizer tab or removing the row cannot interrupt a talk in progress.
 

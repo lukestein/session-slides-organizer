@@ -49,6 +49,24 @@ export function moveFor(event) {
   return moves[event.key] ?? null;
 }
 
+// Familiar viewer / slideshow shortcuts, shared by both windows. Starting a
+// slideshow means entering full screen here, not losing the current position.
+// F11 and Control-Command-F stay with the browser's native full-screen mode.
+export function fullScreenFor(event) {
+  if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable
+      || event.target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']")) return null;
+  const key = event.key.toLowerCase();
+  const { altKey: alt, ctrlKey: ctrl, metaKey: meta, shiftKey: shift } = event;
+  if (!alt && !ctrl && !meta) {
+    if (key === "f" && !shift) return "toggle";
+    if (key === "f5") return "enter"; // PowerPoint, including Shift-F5.
+  }
+  if (key === "l" && !alt && !shift && Boolean(ctrl) !== Boolean(meta)) return "toggle";
+  if (key === "enter" && meta && !ctrl && !alt) return "enter"; // PowerPoint on Mac.
+  if (key === "p" && meta && alt && !ctrl && !shift) return "enter"; // Keynote.
+  return null;
+}
+
 export function makeMove(deck, move) {
   if (!deck) return;
   if (move === "next") deck.next();
