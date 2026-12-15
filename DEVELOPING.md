@@ -548,6 +548,10 @@ filename does for a dropped file, so a title someone typed or brought in a sessi
 replaced. No cheap export gives a slide count: `/export/txt` runs every slide's text together
 with nothing marking where one slide ends.
 
+## Canva links
+
+Canva is the other service people paste constantly, and the one that gives a static page the least. Probed anonymously (Dec 2026): `/design/<id>/<token>/edit` answers an unknown visitor 403, but the same token's `/view` page opens signed out and presents; `https://www.canva.com/_oembed?url=…` returns title, author and a thumbnail URL for either form, yet neither it nor the thumbnail sends `Access-Control-Allow-Origin`, and PDF export needs the owner's sign-in. So there is no preview, name or PDF to fetch the way Google Slides allows, and a backend is off the table. `canvaDeck()` in `docs/links.mjs` does the part that is possible: any `edit`/`view`/`watch` address reduces to the design ID (`canva:ID`, so repeats collapse) and the row opens, and exports to `session.md`, as the `/view` address. A wrong token gives oEmbed 401, so it is worth re-probing before building on this. Embedding `…/view?embed` in the presenter, as YouTube is, is the untried next step; it would need a `frame-src` entry and a check of Canva's fullscreen and keyboard behaviour.
+
 ## YouTube videos
 
 `parseLink()` recognises every address form YouTube hands out (see `youtubeVideo()` in
