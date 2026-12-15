@@ -18,7 +18,7 @@ import { loadPdf } from "./pdf-document.mjs";
 const services = [
   [/(^|\.)docs\.google\.com$/, "Google Slides"],
   [/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/, "YouTube"],
-  [/(^|\.)canva\.com$/, "Canva"],
+  [/(^|\.)canva\.(com|link)$/, "Canva"],
   [/(^|\.)pitch\.com$/, "Pitch"],
   [/(^|\.)figma\.com$/, "Figma"],
   [/(^|\.)prezi\.com$/, "Prezi"],
@@ -32,6 +32,25 @@ const services = [
 // different kind of ID that the export does not accept, so it stays an
 // ordinary link; the short "e" never matches the length required here.
 const googleDeck = /^\/presentation(?:\/u\/\d+)?\/d\/([A-Za-z0-9_-]{20,})(?:[/?#]|$)/;
+
+// A Canva design: /design/<id>/<token>/<edit|view|watch|present|...>. The same
+// token opens the design's /view page, which is the one to put on a projector:
+// it presents without the editor, without a sign-in, and without the 403 that
+// Canva answers an unknown visitor's /edit address with. Canva offers a page
+// like this nothing else: its oEmbed endpoint (title and thumbnail) and its
+// thumbnails send no CORS headers, and a PDF export needs the owner's
+// sign-in, so the row can be named and opened but not previewed or saved.
+const canvaDesign = /^\/design\/(DA[A-Za-z0-9_-]{8,})\/([A-Za-z0-9_-]+)(?:\/[a-z]+)?\/?$/;
+
+function canvaDeck(url) {
+  if (!/^(?:www\.)?canva\.com$/i.test(url.hostname)) return null;
+  const match = canvaDesign.exec(url.pathname);
+  if (!match) return null;
+  return {
+    id: match[1],
+    view: `https://www.canva.com/design/${match[1]}/${match[2]}/view`,
+  };
+}
 
 // Kevin Bryan's ModernSlides (github.com/kevincure/ModernSlides) is a single
 // page that its users host in a ModernSlides folder on their own sites. A deck
@@ -136,16 +155,20 @@ export function parseLink(text) {
   // the deck ID, whatever view or account the address happens to open; for
   // ModernSlides, the page's folder and the deck, with or without index.html;
   // for YouTube, the video and where it starts, whichever address was pasted;
-  // for anything else, the address without its fragment or a trailing slash.
+  // for Canva, the design ID; for anything else, the address without its
+  // fragment or a trailing slash.
   // The address as the URL parser writes it, so what is opened, and what
   // goes in session.md between angle brackets, is always properly escaped.
   const href = url.href;
   url.hash = "";
   const plain = url.href.replace(/\/$/, "");
+  const canva = canvaDeck(url);
   const key = googleId ? `google-slides:${googleId}`
     : youtube ? `youtube:${youtube.id}${youtube.start ? `@${youtube.start}` : ""}`
+    : canva ? `canva:${canva.id}`
     : modernSlides?.key ?? dropboxFile(url)?.key ?? plain;
-  const display = `${host}${url.pathname === "/" ? "" : url.pathname}`;
+  const shown = canva ? new URL(canva.view) : url;
+  const display = `${host}${shown.pathname === "/" ? "" : shown.pathname}`;
   // A host none of the services above, so the address may lead straight to
   // a file worth fetching.
   const direct = !googleId && !youtube && service === host;
@@ -154,8 +177,8 @@ export function parseLink(text) {
   const name = modernSlides?.name ?? "";
   // Where the row's link to the site goes: the address as pasted, except
   // where that would download the file rather than show it.
-  const view = dropboxFile(url)?.view ?? href;
-  return { url: href, view, key, googleId, youtube, service, display, direct, name };
+  const view = canva?.view ?? dropboxFile(url)?.view ?? href;
+  return { url: canva ? view : href, view, key, googleId, youtube, service, display, direct, name };
 }
 
 const deckExtensions = /\.(pdf|pptx?|pptm|ppsx?|ppsm|key)$/i;

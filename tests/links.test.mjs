@@ -116,6 +116,30 @@ test("a YouTube video's title and cover are asked for anonymously", async () => 
   await assert.rejects(fetchYouTubeInfo("aqz-KE-bpKQ"));
 });
 
+test("a Canva design is one talk however it was shared, and opens on its view page", () => {
+  const view = "https://www.canva.com/design/DAG6MitZ7cQ/sf-e57owC6ZpqTu4gqCKfg/view";
+  const forms = [
+    "https://www.canva.com/design/DAG6MitZ7cQ/sf-e57owC6ZpqTu4gqCKfg/edit",
+    "https://www.canva.com/design/DAG6MitZ7cQ/sf-e57owC6ZpqTu4gqCKfg/edit?utm_content=DAG6MitZ7cQ&utm_source=publishsharelink",
+    "https://canva.com/design/DAG6MitZ7cQ/sf-e57owC6ZpqTu4gqCKfg/watch",
+    `${view}?embed#x`,
+    view,
+  ];
+  for (const form of forms) {
+    const link = parseLink(form);
+    assert.equal(link.key, "canva:DAG6MitZ7cQ", form);
+    assert.equal(link.view, view, form);
+    assert.equal(link.url, view, form);
+    assert.equal(link.service, "Canva");
+    assert.equal(link.direct, false);
+  }
+  assert.equal(parseLink(forms[0]).display, "canva.com/design/DAG6MitZ7cQ/sf-e57owC6ZpqTu4gqCKfg/view");
+  assert.equal(parseLink("https://canva.link/abc123").direct, false);
+  // Not a design address: an ordinary Canva link.
+  assert.equal(parseLink("https://www.canva.com/").key, "https://www.canva.com");
+  assert.equal(parseLink("https://www.canva.com/design/DAG6MitZ7cQ/").view, "https://www.canva.com/design/DAG6MitZ7cQ/");
+});
+
 test("other links are shown at the address pasted", () => {
   const address = "https://example.org/talks/slides.pdf?dl=1";
   assert.equal(parseLink(address).view, address);
